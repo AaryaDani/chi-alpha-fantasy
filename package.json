@@ -1,0 +1,9 @@
+{
+  "name": "chi-alpha-fantasy",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Chi Alpha Fantasy Box Office — static site plus Netlify functions",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}
