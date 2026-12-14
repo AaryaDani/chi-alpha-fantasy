@@ -170,6 +170,7 @@ td.slotcell{width:168px}
 .lgcard{border:1px solid var(--line);border-top:3px solid var(--lc);border-radius:2px;padding:10px}
 .lgcard table{margin-top:4px}
 .moves{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.catchip.blocked{opacity:.4;border-style:dotted}
 .winners{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .winner{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border:1px solid var(--line);
   border-radius:2px;font-size:13px;cursor:pointer;background:var(--stage)}
@@ -1294,15 +1295,26 @@ function pinSlot(lg, tid, filmId, cat){
   want.slot = rest["__pin"];
   return true;
 }
-/* Which slots a film could be moved into, this roster as it stands. */
+/* Every slot this film could be asked for, each marked possible or not, with a reason.
+   Reporting the impossible ones too is the point: a silently missing button reads as a
+   broken feature rather than a full roster. */
 function slotOptions(lg, tid, filmId){
   var before = rosterOf(lg, tid).map(function(p){ return { p:p, slot:p.slot }; });
   var out = [];
   catsOf(film(filmId)).concat(["WILD"]).forEach(function(c){
-    if(pinSlot(lg, tid, filmId, c)) out.push(c);
+    var ok = pinSlot(lg, tid, filmId, c);
     before.forEach(function(b){ b.p.slot = b.slot; });   /* put it back */
+    out.push({ cat:c, ok:ok, why: ok ? "" : moveBlockedWhy(lg, tid, filmId, c) });
   });
   return out;
+}
+function moveBlockedWhy(lg, tid, filmId, cat){
+  var held = rosterOf(lg, tid).filter(function(p){ return slotCat(p.slot) === cat; });
+  var label = cat === "WILD" ? "Wild Card" : CAT_LABEL[cat];
+  if(held.length < CAP[cat]) return "There is a free " + label + " slot but the rest of the roster can't be rearranged around the move.";
+  var names = held.map(function(p){ var g = film(p.filmId); return g ? g.title : "?"; });
+  return "Both " + label + " slots are taken, by " + names.join(" and ") +
+    ", and neither of those has another slot it qualifies for. Move one of them first, or re-tag it.";
 }
 function makePick(lg, tid, filmId, intoCat){
   var f = film(filmId);
@@ -1708,13 +1720,14 @@ function renderRosters(){
       var out = f && hasReleased(f);
       var canMove = isCommish() || myTeamId(lg) === t.id;
       var moves = canMove
-        ? slotOptions(lg, t.id, p.filmId).filter(function(c){ return c !== sr.cat; })
+        ? slotOptions(lg, t.id, p.filmId).filter(function(o){ return o.cat !== sr.cat; })
         : [];
       return '<tr><td class="slotcell">' + catTag(sr.cat) +
-        (moves.length ? '<span class="moves">' + moves.map(function(c){
-          return '<button class="catchip ' + c + '" data-moveslot="' + lg.id + '|' + t.id + '|' + p.filmId + '|' + c +
-            '" title="Move to ' + CAT_LABEL[c] + '">&rarr; ' + esc(c === "WILD" ? "Wild" : CAT_LABEL[c].split(" / ")[0]) +
-            '</button>';
+        (moves.length ? '<span class="moves">' + moves.map(function(o){
+          return '<button class="catchip ' + o.cat + (o.ok ? '' : ' blocked') +
+            '" data-moveslot="' + lg.id + '|' + t.id + '|' + p.filmId + '|' + o.cat + '"' +
+            ' title="' + esc(o.ok ? "Move to " + (o.cat === "WILD" ? "a Wild Card" : CAT_LABEL[o.cat]) : o.why) + '">' +
+            '&rarr; ' + esc(o.cat === "WILD" ? "Wild" : CAT_LABEL[o.cat].split(" / ")[0]) + '</button>';
         }).join("") + '</span>' : '') + '</td>' +
         '<td style="vertical-align:top">' + filmAnchor(f) +
           '<br><span class="badge">' + esc(f ? f.studio : "") + ' &middot; ' + esc(f ? f.date : "") +
@@ -2385,9 +2398,10 @@ document.body.addEventListener("click", function(e){
     var mf = film(mp[2]);
     if(pinSlot(mlg, mp[1], mp[2], mp[3])){
       save(); render();
-      flash((mf ? mf.title : "Movie") + " moved to " + CAT_LABEL[mp[3]] + ".");
+      flash((mf ? mf.title : "Movie") + " moved to " +
+        (mp[3] === "WILD" ? "a Wild Card" : CAT_LABEL[mp[3]]) + ".");
     } else {
-      flash("Can't move " + (mf ? mf.title : "it") + " there — the rest of the roster won't fit around it.");
+      flash(moveBlockedWhy(mlg, mp[1], mp[2], mp[3]));
     }
     return;
   }
