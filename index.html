@@ -230,13 +230,13 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;padding:16px 12px 3
     </div>
     <div>
       <div class="card" style="margin-bottom:12px">
-        <h2 style="font-size:17px">Open slots</h2>
-        <div id="openSlots"></div>
-      </div>
-      <div class="card" style="margin-bottom:12px">
         <h2 style="font-size:17px">Queue · <span id="queueWho"></span></h2>
         <p class="note">Yours to fill in before your turn. Autopick takes the first movie here that still fits.</p>
         <div id="queue"></div>
+      </div>
+      <div class="card" style="margin-bottom:12px">
+        <h2 style="font-size:17px">Open slots</h2>
+        <div id="openSlots"></div>
       </div>
       <div class="card" style="margin-bottom:12px">
         <h2 style="font-size:17px">Recent picks</h2>
@@ -282,7 +282,7 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;padding:16px 12px 3
 <section id="s-waivers">
   <div class="card">
     <h2>Waiver wire</h2>
-    <p class="note">Every undrafted movie is claimable. A claim swaps one movie off the roster for one on the wire, and the claiming team drops to the bottom of the waiver order.</p>
+    <p class="note">Undrafted movies that have not opened yet are claimable. Once a movie is out it is off the table, so nobody can scoop up a hit after seeing the numbers. A claim swaps one movie off the roster for one on the wire, and the claiming team drops to the bottom of the waiver order.</p>
     <div class="row" style="margin-bottom:10px">
       <div><label class="f">League</label><select id="wLeague" style="width:auto"></select></div>
       <input type="text" id="wSearch" placeholder="Search the wire" style="flex:1;min-width:160px">
@@ -773,6 +773,31 @@ function esc(s){
   });
 }
 function catTag(cat){ return '<span class="cat ' + cat + '">' + esc(CAT_LABEL[cat] || cat) + '</span>'; }
+var MONTHS = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
+/* Dates in the slate are written "Jan 15" with the season implied, and hand-added movies
+   can be anything, so parse loosely and give up rather than guess. */
+function filmDate(f){
+  var t = String(f && f.date || "").trim();
+  if(!t) return null;
+  var m = t.match(/^([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2})(?:,?\s*((?:19|20)\d\d))?$/);
+  if(!m) return null;
+  var mo = MONTHS[m[1].toLowerCase()];
+  if(mo == null) return null;
+  var yr = m[3] ? parseInt(m[3], 10) : parseInt(S.sync.year || "2027", 10);
+  var d = new Date(yr, mo, parseInt(m[2], 10));
+  return isNaN(d.getTime()) ? null : d;
+}
+/* A film counts as out if its date has passed or if a gross has been reported for it.
+   The gross check catches hand-added movies with a date this can't parse. */
+function hasReleased(f, now){
+  if(!f) return false;
+  if(S.gross[f.id] != null && S.gross[f.id] !== "") return true;
+  var d = filmDate(f);
+  if(!d) return false;
+  var today = now ? new Date(now) : new Date();
+  today.setHours(0,0,0,0);
+  return d.getTime() <= today.getTime();
+}
 function openInLeague(f, leagueId){ return !f.only || f.only === leagueId; }
 function onlyTag(f){
   if(!f.only) return "";
@@ -1294,6 +1319,12 @@ function renderDraft(){
       '</p>';
   }
 
+  var qtid = queueTeamId(lg);
+  var qlist = qtid ? (lg.queue[qtid] || []) : [];
+  document.getElementById("queueWho").textContent = qtid
+    ? teamName(lg, qtid) + " (" + qlist.length + ")"
+    : "nobody";
+
   var q = ui.poolQ.toLowerCase();
   var list = availableFilms(lg).filter(function(f){
     if(ui.poolCat && f.cat !== ui.poolCat) return false;
@@ -1312,12 +1343,12 @@ function renderDraft(){
         '<td style="white-space:nowrap">' +
         (tid ? '<button class="btn sm" data-pick="' + f.id + '"' + (ok ? '' : ' disabled title="' +
           (myTurn ? 'No slot open for it, or the pool cannot spare it' : 'Not your turn') + '"') + '>Draft</button> ' : '') +
-        '<button class="btn ghost sm" data-queue="' + f.id + '">+ Queue</button></td></tr>';
+        (qlist.indexOf(f.id) > -1
+          ? '<button class="btn ghost sm" data-dequeue="' + f.id + '" title="In your queue — click to remove">\u2713 Queued</button>'
+          : '<button class="btn ghost sm" data-queue="' + f.id + '">+ Queue</button>') +
+        '</td></tr>';
     }).join("") + '</tbody></table>' : '<p class="empty" style="padding:12px">No movies match that search.</p>';
 
-  var qtid = queueTeamId(lg);
-  var qlist = qtid ? (lg.queue[qtid] || []) : [];
-  document.getElementById("queueWho").textContent = qtid ? teamName(lg, qtid) : "";
   document.getElementById("queue").innerHTML = qtid
     ? (qlist.length ? qlist.map(function(fid,i){
         var f = film(fid); if(!f) return "";
@@ -1503,21 +1534,48 @@ function renderWaivers(){
     : "Waiver order is set when the draft starts (reverse of the pick order).";
 
   var q = ui.wireQ.toLowerCase();
-  var list = availableFilms(lg).filter(function(f){
+  var all = availableFilms(lg).filter(function(f){
     return !q || (f.title + " " + f.studio).toLowerCase().indexOf(q) > -1;
-  }).sort(function(a,b){ return b.sample - a.sample; });
+  });
+  /* Claimable movies first, biggest first; then what has already opened, by actual gross
+     so the wire reads like a chart rather than by my placeholder numbers. */
+  var open = all.filter(function(f){ return !hasReleased(f); }).sort(function(a,b){ return b.sample - a.sample; });
+  var gone = all.filter(function(f){ return hasReleased(f); }).sort(function(a,b){
+    var ga = S.gross[a.id] != null ? Number(S.gross[a.id]) : -1;
+    var gb = S.gross[b.id] != null ? Number(S.gross[b.id]) : -1;
+    return gb - ga;
+  });
+  var list = open.concat(gone);
   var eligible = lg.teams.filter(function(t){ return rosterOf(lg, t.id).length > 0; });
 
-  document.getElementById("wire").innerHTML = list.length ? '<table><thead><tr><th>Movie</th><th>Release</th><th class="num">Sample</th><th>Claim for</th></tr></thead><tbody>' +
-    list.map(function(f){
-      return '<tr><td><strong>' + esc(f.title) + '</strong><br>' + catTag(f.cat) + ' ' + onlyTag(f) + '</td>' +
-        '<td class="badge">' + esc(f.date) + '</td><td class="num est">' + money(f.sample) + '</td>' +
-        '<td><select data-claimteam="' + f.id + '" style="width:auto">' +
-          (eligible.length ? eligible.map(function(t){ return '<option value="' + t.id + '">' + esc(t.name) + '</option>'; }).join("") : '<option value="">no rosters yet</option>') +
-        '</select> <select data-claimdrop="' + f.id + '" style="width:auto"></select> ' +
-        '<button class="btn sm" data-claim="' + f.id + '"' + (eligible.length ? '' : ' disabled') + '>Claim</button> ' +
-        '<button class="btn x" data-rmfilm="' + f.id + '" title="Remove from the pool">✕</button></td></tr>';
-    }).join("") + '</tbody></table>' : '<p class="empty" style="padding:12px">Nothing on the wire.</p>';
+  var headerRow = '<tr><th>Movie</th><th>Release</th><th class="num">Gross</th><th>Claim for</th></tr>';
+  function wireRow(f){
+    var out = hasReleased(f);
+    var g = S.gross[f.id];
+    return '<tr><td><strong>' + esc(f.title) + '</strong><br>' + catTag(f.cat) + ' ' + onlyTag(f) + '</td>' +
+      '<td class="badge">' + esc(f.date) + '</td>' +
+      '<td class="num ' + (g != null && g !== "" ? 'money' : 'est') + '">' +
+        (g != null && g !== "" ? money(g) : money(f.sample)) + '</td>' +
+      '<td>' + (out
+        ? '<span class="pill">Already opened &mdash; not claimable</span> ' +
+          '<button class="btn x" data-rmfilm="' + f.id + '" title="Remove from the pool">✕</button>'
+        : '<select data-claimteam="' + f.id + '" style="width:auto">' +
+            (eligible.length ? eligible.map(function(t){ return '<option value="' + t.id + '">' + esc(t.name) + '</option>'; }).join("") : '<option value="">no rosters yet</option>') +
+          '</select> <select data-claimdrop="' + f.id + '" style="width:auto"></select> ' +
+          '<button class="btn sm" data-claim="' + f.id + '"' + (eligible.length ? '' : ' disabled') + '>Claim</button> ' +
+          '<button class="btn x" data-rmfilm="' + f.id + '" title="Remove from the pool">✕</button>') +
+      '</td></tr>';
+  }
+  function sectionRow(label, n){
+    return '<tr><td colspan="4" style="background:var(--panel);font-size:11px;font-weight:700;' +
+      'letter-spacing:.07em;text-transform:uppercase;color:var(--muted)">' + label + ' (' + n + ')</td></tr>';
+  }
+  document.getElementById("wire").innerHTML = list.length
+    ? '<table><thead>' + headerRow + '</thead><tbody>' +
+      (open.length ? sectionRow("Claimable &mdash; not yet open", open.length) + open.map(wireRow).join("") : "") +
+      (gone.length ? sectionRow("Already opened", gone.length) + gone.map(wireRow).join("") : "") +
+      '</tbody></table>'
+    : '<p class="empty" style="padding:12px">Nothing on the wire.</p>';
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-claimteam]"), function(sel){
     syncDrop(lg, sel.dataset.claimteam);
@@ -1547,6 +1605,10 @@ function doClaim(filmId){
   var dropId = dsel ? dsel.value : "";
   var f = film(filmId);
   if(!tid || !f){ flash("Pick a team first."); return; }
+  if(hasReleased(f)){
+    flash(f.title + " has already opened, so it can't be claimed. The wire is for unreleased movies only.");
+    return;
+  }
   if(!openInLeague(f, lg.id)){ flash(f.title + " is not available in " + lg.name + "."); return; }
   var rs = rosterOf(lg, tid);
   if(rs.length >= ROSTER_SIZE && !dropId){ flash("Roster is full — choose a movie to drop."); return; }
@@ -1827,13 +1889,24 @@ document.body.addEventListener("click", function(e){
     var lgq = L(ui.draftL), qt = queueTeamId(lgq);
     if(!qt){ flash("Pick your team under \u201cI am\u201d on the Setup tab to keep a queue."); return; }
     lgq.queue[qt] = lgq.queue[qt] || [];
-    if(lgq.queue[qt].indexOf(d.queue) < 0) lgq.queue[qt].push(d.queue);
-    save(); render(); return;
+    var qf = film(d.queue);
+    if(lgq.queue[qt].indexOf(d.queue) > -1){
+      flash((qf ? qf.title : "That movie") + " is already in " + teamName(lgq, qt) + "'s queue.");
+      return;
+    }
+    lgq.queue[qt].push(d.queue);
+    save(); render();
+    flash("Queued " + (qf ? qf.title : "movie") + " for " + teamName(lgq, qt) +
+      " \u2014 " + lgq.queue[qt].length + " in the queue.");
+    return;
   }
   if(d.dequeue){
     var lgd = L(ui.draftL), dt = queueTeamId(lgd);
+    var df = film(d.dequeue);
     if(dt && lgd.queue[dt]) lgd.queue[dt] = lgd.queue[dt].filter(function(x){ return x !== d.dequeue; });
-    save(); render(); return;
+    save(); render();
+    flash("Removed " + (df ? df.title : "movie") + " from the queue.");
+    return;
   }
   if(d.rl){ ui.rosterL = d.rl; render(); return; }
   if(d.sl){ ui.scoreL = d.sl; render(); return; }
