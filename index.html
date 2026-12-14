@@ -463,50 +463,37 @@ function catSummary(f){
    Oscar-qualifying runs and special engagements are left out.
    Dated 2027 theatrical titles from the league's IMDb list that the schedule does not
    carry are folded in too; that list also held TV series, films already out and 2028
-   releases, which are not here. Netflix titles are left out as well: they play in cinemas
-   but no domestic gross is ever reported, so they cannot be scored.
+   releases, which are not here. Also left out: Netflix titles, which play in cinemas but
+   never report a domestic gross; films that already opened in 2026 even where the US date
+   falls in 2027; and studio slots with no announced title.
    Categories are assigned here, not taken from The Numbers, whose schedule page has no
    genre column. The number is an invented placeholder gross in $M. */
 var SLATE = [
 
   /* Jan */
   ["Pendulum","Vertical","Jan 1","DRAMA",10],
-  ["The Caged","Independent","Jan 5","COMEDY",8],
-  ["Cloud Girl","Viva Pictures","Jan 8","ANIM",15],
-  ["Artificial","Neon","Jan 8","DRAMA",20],
   ["The Beekeeper 2","Amazon MGM","Jan 15","ACTION",70],
-  ["Bunker","Sony Pictures Classics","Jan 15","DRAMA",12],
   ["Children of Blood and Bone","Paramount","Jan 15","ACTION",60],
   ["Fing!","Angel Studios","Jan 15","COMEDY",12],
-  ["River","Universal","Jan 15","COMEDY",55],
   ["Painter","Independent","Jan 15","DRAMA",12],
   ["Occupant","Independent","Jan 15","COMEDY",10],
   ["Air Bud Returns","Cineverse","Jan 22","COMEDY",20],
   ["Animal Friends","Warner Bros.","Jan 22","COMEDY",90],
   ["Lords of War","Vertical","Jan 22","DRAMA",15],
-  ["The Third Parent","Bleecker Street","Jan 22","COMEDY",18],
-  ["Tangles","IFC","Jan 22","ANIM",10],
-  ["Imposters","Independent","Jan 26","COMEDY",15],
-  ["Drag","Briarcliff","Jan 29","DRAMA",8],
   ["Karoshi","Lionsgate","Jan 29","COMEDY",35],
   ["Maserati: The Brothers","Magenta Light","Jan 29","DRAMA",10],
   ["The Rescue","Paramount","Jan 29","ACTION",45],
   ["Slayground","A24","Jan 29","ACTION",25],
-  ["Witch on the Holy Night","Sony","Jan 29","ANIM",15],
 
   /* Feb */
   ["What Happened to Doris?","Independent","Feb 4","COMEDY",8],
   ["The Comeback King","Universal","Feb 5","COMEDY",70],
   ["Ice Age: Boiling Point","20th Century","Feb 5","ANIM",140],
   ["Lice","Magenta Light","Feb 5","COMEDY",10],
-  ["Remain","Warner Bros.","Feb 5","DRAMA",50],
   ["The Wandering Earth 3: Part One","CMC Pictures","Feb 6","ACTION",25],
-  ["In a Violent Nature 2","IFC","Feb 12","COMEDY",15],
   ["Wife & Dog","Black Bear","Feb 12","DRAMA",10],
-  ["Wishful Thinking","Sony Pictures Classics","Feb 12","COMEDY",12],
   ["Babies","Vertical","Feb 19","COMEDY",10],
   ["CoComelon: The Movie","Universal","Feb 19","ANIM",55],
-  ["Untitled Neon Horror Film","Neon","Feb 19","COMEDY",25],
   ["Fight for '84","Independent","Feb 19","DRAMA",30],
   ["K-Pop: The Debut","Paramount","Feb 26","DRAMA",40],
   ["Live Like That","Sony","Feb 26","DRAMA",15],
@@ -515,12 +502,10 @@ var SLATE = [
   /* Mar */
   ["Gatto","Walt Disney","Mar 5","ANIM",200],
   ["The Thomas Crown Affair","Amazon MGM","Mar 5","ACTION",70],
-  ["Untitled DC Event Film","Warner Bros.","Mar 5","ACTION",150],
   ["Wind of Change","Roadside Attractions","Mar 5","DRAMA",12],
   ["Invertigo","Independent","Mar 5","COMEDY",15],
   ["The Chosen Crucifixion","Amazon MGM","Mar 12","DRAMA",50],
   ["The Exorcist: Martyrs","Universal","Mar 12","COMEDY",80],
-  ["Untitled Warner Bros. Event Film","Warner Bros.","Mar 12","ACTION",90],
   ["The Nightingale","Sony","Mar 19","DRAMA",60],
   ["Sonic the Hedgehog 4","Paramount","Mar 19","ACTION",180],
   ["Wolf Cre3k","Cineverse","Mar 19","COMEDY",12],
@@ -530,15 +515,12 @@ var SLATE = [
   ["Godzilla x Kong: Supernova","Warner Bros.","Mar 26","ACTION",190],
 
   /* Apr */
-  ["Play House","Focus Features","Apr 2","COMEDY",25],
   ["The Surgeon","Sony","Apr 2","DRAMA",40],
-  ["Untitled Disney Film (April)","Walt Disney","Apr 2","ACTION",80],
-  ["Untitled Romy and Michele Sequel","Independent","Apr 8","COMEDY",30],
+  ["Romy and Michele Sequel","Independent","Apr 8","COMEDY",30],
   ["Boys for Life","Paramount","Apr 9","COMEDY",55],
   ["Panic Carefully","Warner Bros.","Apr 9","ACTION",50],
   ["Grown Ups 3","Independent","Apr 9","COMEDY",70],
   ["Cliffhanger","Vertical","Apr 16","ACTION",30],
-  ["Monitor","Searchlight","Apr 16","DRAMA",20],
   ["Not Alone","Universal","Apr 16","ANIM",90],
   ["A Place in Hell","Neon","Apr 23","DRAMA",25],
   ["Spaceballs: The New One","Amazon MGM","Apr 23","COMEDY",65],
@@ -550,7 +532,6 @@ var SLATE = [
   ["The Resurrection of the Christ: Part One","Lionsgate","May 6","DRAMA",120],
   ["Anything But Ghosts","Focus Features","May 7","COMEDY",25],
   ["Beach Read","20th Century","May 7","COMEDY",45],
-  ["Viqueens","Ketchup Entertainment","May 7","ANIM",8],
   ["Visitation","Independent","May 7","COMEDY",20],
   ["F.A.S.T.","Warner Bros.","May 14","ACTION",95],
   ["Bad Fairies","Warner Bros.","May 21","ANIM",85],
@@ -566,7 +547,7 @@ var SLATE = [
   ["Possession","Paramount","Jun 11","COMEDY",50],
   ["Spider-Man: Beyond the Spider-Verse","Sony","Jun 18","ANIM",290],
   ["The Hole","Amazon MGM","Jun 25","DRAMA",20],
-  ["Untitled Oceans Eleven Prequel","Warner Bros.","Jun 25","ACTION",85],
+  ["Oceans Eleven Prequel","Warner Bros.","Jun 25","ACTION",85],
   ["Shrek 5","Universal","Jun 30","ANIM",350],
   ["The Summer I Turned Pretty: The Movie","Amazon MGM","Jun 30","DRAMA",45],
 
@@ -585,7 +566,6 @@ var SLATE = [
   ["Jason","Cineverse","Aug 13","COMEDY",20],
   ["Shiver","Warner Bros.","Aug 13","COMEDY",35],
   ["Teenage Mutant Ninja Turtles 2","Paramount","Aug 13","ANIM",110],
-  ["Untitled Blumhouse Event Film","Universal","Aug 13","COMEDY",60],
   ["Get Lite","Paramount","Aug 20","DRAMA",30],
   ["Narcs","Sony","Aug 20","ACTION",35],
   ["Molepeople","Paramount","Aug 27","COMEDY",25],
@@ -593,32 +573,22 @@ var SLATE = [
   /* Sep */
   ["The New Simpsons Movie","20th Century","Sep 3","ANIM",160],
   ["The Conjuring: First Communion","Warner Bros.","Sep 10","COMEDY",110],
-  ["Untitled Disney Film (September)","Walt Disney","Sep 17","ACTION",70],
-  ["Untitled Sony Pictures Film","Sony","Sep 17","DRAMA",35],
-  ["Untitled Blair Witch Movie","Lionsgate","Sep 24","COMEDY",40],
-  ["Untitled Dreamworks Animation Event Film","Universal","Sep 24","ANIM",90],
 
   /* Oct */
   ["The Great Beyond","Warner Bros.","Oct 1","DRAMA",60],
-  ["Untitled Denzel Washington Thriller","Amazon MGM","Oct 1","ACTION",65],
   ["The Haunting of Hotel Transylvania","Sony","Oct 8","ANIM",70],
   ["Sleepover","Universal","Oct 8","COMEDY",45],
-  ["Untitled Cineverse Horror Event Film","Cineverse","Oct 8","COMEDY",20],
-  ["Untitled Disney Film (October)","Walt Disney","Oct 8","ACTION",60],
   ["The Mummy: Book of the Dead","Universal","Oct 15","COMEDY",70],
   ["On the Edge","Viva Pictures","Oct 22","ANIM",10],
-  ["Untitled Paranormal Activity Film","Paramount","Oct 22","COMEDY",40],
-  ["Untitled Warner Bros. Comedy Event Film","Warner Bros.","Oct 22","COMEDY",50],
+  ["Paranormal Activity 8","Paramount","Oct 22","COMEDY",40],
 
   /* Nov */
   ["Naughty","Universal","Nov 5","COMEDY",60],
-  ["Untitled Disney Film (November)","Walt Disney","Nov 5","ACTION",90],
   ["Treasure Island","Sony","Nov 11","ACTION",95],
   ["Margie Clause","Warner Bros.","Nov 12","COMEDY",55],
   ["Seasons","Amazon MGM","Nov 12","DRAMA",25],
   ["Tomorrow, and Tomorrow, and Tomorrow","Paramount","Nov 12","DRAMA",35],
   ["The Families Stone","Searchlight","Nov 19","COMEDY",35],
-  ["Untitled Event Film Directed by Daniels","Universal","Nov 19","DRAMA",40],
   ["Frozen III","Walt Disney","Nov 24","ANIM",480],
 
   /* Dec */
@@ -627,8 +597,7 @@ var SLATE = [
   ["The Housemaid's Secret","Lionsgate","Dec 17","DRAMA",55],
   ["Lord of the Rings: The Hunt for Gollum","Warner Bros.","Dec 17","ACTION",285],
   ["Buds","Sony","Dec 22","ANIM",80],
-  ["Lizard Music","Amazon MGM","Dec 25","ANIM",20],
-  ["Untitled Nancy Meyers Film","Warner Bros.","Dec 25","COMEDY",50]
+  ["Lizard Music","Amazon MGM","Dec 25","ANIM",20]
 ];
 
 var ROSTER_L1 = ["AJ","Cecily","Daniel","Katie","Micah","Tizzle","Andrew"];
