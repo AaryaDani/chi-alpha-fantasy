@@ -209,7 +209,7 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;padding:16px 12px 3
   </div>
   <div class="card">
     <h2>Start the draft</h2>
-    <p class="note">Shuffle sets a random order and rebuilds the snake. Starting a draft clears any picks already made in that league.</p>
+    <p class="note">Shuffle sets a random order and rebuilds the snake. Starting a draft clears any picks already made in that league — for everyone, once the league is shared. Only the commissioner can do either.</p>
     <div class="row" id="startRow"></div>
     <div id="feasibility"></div>
   </div>
@@ -549,6 +549,14 @@ function meLabel(){
 }
 function myTeamId(lg){
   return (ui.me && ui.me.leagueId === lg.id) ? ui.me.teamId : null;
+}
+/* "I am" on Commissioner means no team, which is what unlocks the league-wide controls.
+   This is a guard against mistakes, not security: anyone can switch the dropdown. */
+function isCommish(){ return !ui.me; }
+function commishOnly(what){
+  if(isCommish()) return false;
+  flash("Only the commissioner can " + what + ". Set \u201cI am\u201d to Commissioner on the Setup tab if that is you.");
+  return true;
 }
 function schedulePush(){
   if(net.saveTimer) clearTimeout(net.saveTimer);
@@ -1094,28 +1102,28 @@ function renderSetup(){
     var rows = lg.teams.map(function(t,i){
       return '<tr><td style="width:26px;color:var(--muted)">' + (i+1) + '</td>' +
         '<td><input type="text" data-tname="' + lg.id + '|' + t.id + '" value="' + esc(t.name) + '"></td>' +
-        '<td style="width:34px"><button class="btn x" data-rmteam="' + lg.id + '|' + t.id + '" title="Remove team">✕</button></td></tr>';
+        '<td style="width:34px"><button class="btn x" data-rmteam="' + lg.id + '|' + t.id + '" title="Remove team"' + (isCommish() ? '' : ' disabled') + '>✕</button></td></tr>';
     }).join("") || '<tr><td class="empty">No teams yet.</td></tr>';
     return '<div class="lgcard" style="--lc:' + leagueHue(lg.id) + '">' +
       '<div class="row" style="margin-bottom:6px">' +
       '<span class="lgdot"></span>' +
       '<input type="text" data-lgname="' + lg.id + '" value="' + esc(lg.name) + '" style="flex:1;min-width:120px;font-family:Roboto Condensed,Arial,sans-serif;font-weight:700;font-size:16px;text-transform:uppercase">' +
       '<span class="badge">' + lg.teams.length + '/' + MAX_TEAMS + '</span>' +
-      '<button class="btn x" data-rmleague="' + lg.id + '" title="Remove league"' + (S.leagues.length <= 1 ? ' disabled' : '') + '>✕</button>' +
+      '<button class="btn x" data-rmleague="' + lg.id + '" title="Remove league"' + (S.leagues.length <= 1 || !isCommish() ? ' disabled' : '') + '>✕</button>' +
       '</div>' +
       '<table>' + rows + '</table>' +
       '<div class="row" style="margin-top:8px">' +
-      '<button class="btn ghost sm" data-addteam="' + lg.id + '"' + (lg.teams.length >= MAX_TEAMS ? ' disabled' : '') + '>Add team</button>' +
-      '<button class="btn ghost sm" data-shuffle="' + lg.id + '"' + (lg.teams.length < 2 ? ' disabled' : '') + '>Shuffle order</button></div>' +
+      '<button class="btn ghost sm" data-addteam="' + lg.id + '"' + (lg.teams.length >= MAX_TEAMS || !isCommish() ? ' disabled' : '') + '>Add team</button>' +
+      '<button class="btn ghost sm" data-shuffle="' + lg.id + '"' + (lg.teams.length < 2 || !isCommish() ? ' disabled' : '') + '>Shuffle order</button></div>' +
       '<p class="note" style="margin-top:8px">Pick order: ' + esc(lg.order.map(function(tid,i){ return (i+1) + ". " + teamName(lg,tid); }).join("  ·  ") || "—") + '</p></div>';
   }).join("");
   document.getElementById("addLeagueRow").innerHTML =
-    '<button class="btn ghost" id="addLeague"' + (S.leagues.length >= MAX_LEAGUES ? ' disabled' : '') + '>Add league</button>' +
+    '<button class="btn ghost" id="addLeague"' + (S.leagues.length >= MAX_LEAGUES || !isCommish() ? ' disabled' : '') + '>Add league</button>' +
     '<span class="badge">' + S.leagues.length + ' of ' + MAX_LEAGUES + ' leagues. Each drafts from the same movie pool, independently.</span>';
 
   document.getElementById("startRow").innerHTML = S.leagues.map(function(lg){
     var st = lg.draft ? (lg.draft.done ? "complete" : "pick " + (lg.draft.at+1) + " of " + lg.draft.seq.length) : "not started";
-    return '<button class="btn" data-start="' + lg.id + '">Start ' + esc(lg.name) + ' draft</button>' +
+    return '<button class="btn" data-start="' + lg.id + '"' + (isCommish() ? '' : ' disabled') + '>Start ' + esc(lg.name) + ' draft</button>' +
       '<span class="badge" style="margin-right:14px">' + esc(lg.name) + ': ' + st + '</span>';
   }).join("");
 
@@ -1144,22 +1152,39 @@ function renderSetup(){
 
 /* draft */
 function renderDraft(){
-  var lg = S.leagues.filter(function(l){ return l.draft && !l.draft.done; })[0] || L(ui.draftL) || S.leagues[0];
+  /* Pick the room deliberately rather than snapping to whichever league happens to be
+     drafting: landing a League 2 player in League 1's room was what let them draft for
+     everybody, because they have no team in that league. */
+  var lg = L(ui.draftL);
+  if(!lg){
+    if(ui.me) lg = L(ui.me.leagueId);
+    if(!lg) lg = S.leagues.filter(function(l){ return l.draft && !l.draft.done; })[0];
+    if(!lg) lg = S.leagues[0];
+  }
   ui.draftL = lg.id;
   var tid = onClock(lg);
   var head = document.getElementById("draftHead");
+  var switcher = S.leagues.length > 1
+    ? '<div class="row" style="margin-bottom:10px">' + S.leagues.map(function(l){
+        var here = l.id === lg.id;
+        var state = l.draft ? (l.draft.done ? "done" : "round " + (Math.floor(l.draft.at / Math.max(1,l.teams.length)) + 1)) : "not started";
+        var youre = ui.me && ui.me.leagueId === l.id ? " ·  you" : "";
+        return '<button class="btn ' + (here ? '' : 'ghost ') + 'sm" data-draftl="' + l.id + '">' +
+          esc(l.name) + ' <span style="opacity:.7">' + state + esc(youre) + '</span></button>';
+      }).join("") + '</div>'
+    : "";
 
   if(!lg.draft){
-    head.innerHTML = '<div class="card"><h2>No draft running</h2><p class="note">Start one from Setup. If both leagues are drafting, the unfinished one shows here.</p></div>';
+    head.innerHTML = switcher + '<div class="card"><h2>No draft running</h2><p class="note">Start one from Setup. If both leagues are drafting, the unfinished one shows here.</p></div>';
   } else if(lg.draft.done){
-    head.innerHTML = '<div class="clock"><div><div class="eyebrow">Draft complete</div>' +
+    head.innerHTML = switcher + '<div class="clock"><div><div class="eyebrow">Draft complete</div>' +
       '<div class="who">' + esc(lg.name) + '</div>' +
       '<div class="meta">' + lg.picks.length + ' picks made. Roster changes now go through trades and the waiver wire.</div></div>' +
       '<div style="margin-left:auto"><button class="btn ghost sm" data-undo="' + lg.id + '">Undo last pick</button></div></div>';
   } else {
     var r = Math.floor(lg.draft.at / lg.order.length) + 1;
     var pos = (lg.draft.at % lg.order.length) + 1;
-    head.innerHTML = '<div class="clock">' +
+    head.innerHTML = switcher + '<div class="clock">' +
       '<div><div class="eyebrow">On the clock</div>' +
       '<div class="who">' + esc(teamName(lg,tid)) + '</div>' +
       '<div class="meta">' + esc(lg.name) + ' &middot; round ' + r + ' of ' + ROSTER_SIZE + ', pick ' + pos +
@@ -1184,10 +1209,16 @@ function renderDraft(){
   /* When somebody has said which team they are, they can only pick on their own turn.
      Without that, fourteen people on one shared league would pick over each other. */
   var mine = myTeamId(lg);
-  var myTurn = !mine || mine === tid;
+  /* Anyone with a team can only pick on their own turn, and someone whose team is in a
+     different league cannot pick here at all. Only Commissioner picks for everybody. */
+  var myTurn = ui.me ? (!!mine && mine === tid) : true;
   if(tid && !myTurn){
-    document.getElementById("openSlots").innerHTML =
-      '<p class="empty">Waiting on ' + esc(teamName(lg, tid)) + ' to pick. You are ' + esc(teamName(lg, mine)) + '.</p>';
+    document.getElementById("openSlots").innerHTML = '<p class="empty">' +
+      (mine
+        ? 'Waiting on ' + esc(teamName(lg, tid)) + ' to pick. You are ' + esc(teamName(lg, mine)) + '.'
+        : 'You are ' + esc(meLabel()) + ' in ' + esc((L(ui.me.leagueId) || {}).name || "another league") +
+          ', so you cannot pick in ' + esc(lg.name) + '.') +
+      '</p>';
   }
 
   var q = ui.poolQ.toLowerCase();
@@ -1640,6 +1671,7 @@ document.body.addEventListener("click", function(e){
   var d = t.dataset, parts;
 
   if(t.id === "addLeague"){
+    if(commishOnly("add a league")) return;
     var nl = addLeague();
     if(!nl){ flash("Eight leagues is the limit."); return; }
     ui.rosterL = nl.id;
@@ -1647,6 +1679,7 @@ document.body.addEventListener("click", function(e){
     return;
   }
   if(d.rmleague){
+    if(commishOnly("remove a league")) return;
     var dead = L(d.rmleague);
     if(!dead) return;
     if(!confirm("Remove " + dead.name + "? Its teams, picks and claims go with it.")) return;
@@ -1657,8 +1690,9 @@ document.body.addEventListener("click", function(e){
     render(); flash("League removed.");
     return;
   }
-  if(d.addteam){ addTeam(L(d.addteam)); render(); return; }
+  if(d.addteam){ if(commishOnly("add a team")) return; addTeam(L(d.addteam)); render(); return; }
   if(d.rmteam){
+    if(commishOnly("remove a team")) return;
     parts = d.rmteam.split("|");
     var rlg = L(parts[0]);
     if(rlg.teams.length <= 1){ flash("A league needs at least one team."); return; }
@@ -1666,6 +1700,7 @@ document.body.addEventListener("click", function(e){
     removeTeam(rlg, parts[1]); render(); return;
   }
   if(d.shuffle){
+    if(commishOnly("shuffle the order")) return;
     var slg = L(d.shuffle);
     var ids = slg.teams.map(function(x){ return x.id; });
     for(var i=ids.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var tmp = ids[i]; ids[i] = ids[j]; ids[j] = tmp; }
@@ -1676,19 +1711,26 @@ document.body.addEventListener("click", function(e){
     save(); render(); return;
   }
   if(d.start){
+    if(commishOnly("start a draft")) return;
     var lg2 = L(d.start);
     if(!lg2.teams.length){ flash("Add a team first."); return; }
     if(lg2.picks.length && !confirm("Start over? This clears " + lg2.picks.length + " picks in " + lg2.name + ".")) return;
     startDraft(lg2); go("draft"); flash(lg2.name + " draft started."); return;
   }
-  if(d.auto){ autoPick(L(d.auto)); render(); return; }
-  if(d.autorest){ autoDraftRest(L(d.autorest)); render(); return; }
-  if(d.undo){ undoPick(L(d.undo)); render(); flash("Last pick undone."); return; }
+  if(d.draftl){ ui.draftL = d.draftl; renderDraft(); return; }
+  if(d.auto){ if(commishOnly("autopick")) return; autoPick(L(d.auto)); render(); return; }
+  if(d.autorest){ if(commishOnly("autodraft the rest")) return; autoDraftRest(L(d.autorest)); render(); return; }
+  if(d.undo){ if(commishOnly("undo a pick")) return; undoPick(L(d.undo)); render(); flash("Last pick undone."); return; }
   if(d.pick){
     var lgp = L(ui.draftL), ptid = onClock(lgp);
     if(!ptid){ flash("No draft running."); return; }
     var myp = myTeamId(lgp);
-    if(myp && myp !== ptid){ flash("It is " + teamName(lgp, ptid) + "'s pick, not yours."); return; }
+    if(ui.me && myp !== ptid){
+      flash(myp
+        ? "It is " + teamName(lgp, ptid) + "'s pick, not yours."
+        : "You are not in " + lgp.name + ", so you cannot pick here.");
+      return;
+    }
     var err = makePick(lgp, ptid, d.pick);
     if(err) flash(err); else flash(teamName(lgp,ptid) + " drafted " + film(d.pick).title + ".");
     render(); return;
@@ -1708,7 +1750,7 @@ document.body.addEventListener("click", function(e){
   if(d.rl){ ui.rosterL = d.rl; render(); return; }
   if(d.sl){ ui.scoreL = d.sl; render(); return; }
   if(d.claim){ doClaim(d.claim); return; }
-  if(d.rmfilm){ removeFilm(d.rmfilm); return; }
+  if(d.rmfilm){ if(commishOnly("remove a movie from the pool")) return; removeFilm(d.rmfilm); return; }
   if(t.id === "trDo"){ doTrade(); return; }
   if(t.id === "trUndo"){ undoTrade(); return; }
   if(t.id === "nmAdd"){ addMovie(); return; }
@@ -1727,6 +1769,7 @@ document.body.addEventListener("click", function(e){
   if(t.id === "netConnect"){ connect(false); return; }
   if(t.id === "netLeave"){ goOffline(); return; }
   if(t.id === "resetAll"){
+    if(commishOnly("reset the league")) return;
     if(confirm(net.mode === "live"
         ? "Reset everything for the whole league — teams, picks, trades, claims and grosses? This replaces the shared copy everyone sees."
         : "Reset everything — teams, picks, trades, claims and grosses?")){
@@ -1780,6 +1823,8 @@ document.body.addEventListener("change", function(e){
     else {
       var parts = v.split("|");
       ui.me = { leagueId:parts[0], teamId:parts[1] };
+      ui.draftL = ui.me.leagueId;      /* send them to their own draft room */
+      ui.rosterL = ui.me.leagueId;
       try{ localStorage.setItem(ME_KEY, JSON.stringify(ui.me)); }catch(e){}
     }
     render();
