@@ -133,7 +133,9 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .mvlink{color:var(--link);text-decoration:none;font-weight:600}
 .mvlink:hover{text-decoration:underline}
 .slotcell{font-family:"Roboto Condensed",Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:.07em;
-  text-transform:uppercase;color:var(--muted);white-space:nowrap;vertical-align:middle}
+  text-transform:uppercase;color:var(--muted);vertical-align:top;white-space:normal}
+td.slotcell{width:168px}
+@media(max-width:700px){ td.slotcell{width:120px} }
 .totalrow td{border-top:2px solid var(--line);font-weight:700}
 .money{color:var(--money);font-variant-numeric:tabular-nums;font-weight:700}
 .est{color:var(--muted);font-variant-numeric:tabular-nums}
@@ -167,7 +169,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .q{display:flex;align-items:center;gap:8px;padding:5px 8px;border-bottom:1px solid var(--hair);font-size:12.5px}
 .lgcard{border:1px solid var(--line);border-top:3px solid var(--lc);border-radius:2px;padding:10px}
 .lgcard table{margin-top:4px}
-.moves{display:inline-flex;flex-wrap:wrap;gap:3px;margin-left:6px;vertical-align:middle}
+.moves{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
 .winners{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .winner{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border:1px solid var(--line);
   border-radius:2px;font-size:13px;cursor:pointer;background:var(--stage)}
@@ -1696,7 +1698,7 @@ function renderRosters(){
     var rows = SLOT_ROWS.map(function(sr){
       var p = rs.filter(function(x){ return x.slot === sr.id; })[0];
       if(!p){
-        return '<tr><td class="slotcell" style="width:150px">' + catTag(sr.cat) + '</td>' +
+        return '<tr><td class="slotcell">' + catTag(sr.cat) + '</td>' +
           '<td class="badge">Empty</td><td class="num badge">—</td><td class="num badge">—</td></tr>';
       }
       var f = film(p.filmId), g = S.gross[p.filmId];
@@ -1708,13 +1710,13 @@ function renderRosters(){
       var moves = canMove
         ? slotOptions(lg, t.id, p.filmId).filter(function(c){ return c !== sr.cat; })
         : [];
-      return '<tr><td class="slotcell" style="width:150px">' + catTag(sr.cat) +
+      return '<tr><td class="slotcell">' + catTag(sr.cat) +
         (moves.length ? '<span class="moves">' + moves.map(function(c){
           return '<button class="catchip ' + c + '" data-moveslot="' + lg.id + '|' + t.id + '|' + p.filmId + '|' + c +
             '" title="Move to ' + CAT_LABEL[c] + '">&rarr; ' + esc(c === "WILD" ? "Wild" : CAT_LABEL[c].split(" / ")[0]) +
             '</button>';
         }).join("") + '</span>' : '') + '</td>' +
-        '<td>' + filmAnchor(f) +
+        '<td style="vertical-align:top">' + filmAnchor(f) +
           '<br><span class="badge">' + esc(f ? f.studio : "") + ' &middot; ' + esc(f ? f.date : "") +
           (p.via === "waiver" ? ' &middot; waiver' : (p.via === "trade" ? ' &middot; trade' : '')) +
           '</span></td>' +
