@@ -212,11 +212,13 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;padding:16px 12px 3
 <section id="s-setup" class="on">
   <div class="card">
     <h2>Shared league</h2>
-    <p class="note">Off by default: without this, every browser keeps its own private copy and nothing is shared. Enter the league code to put this device on the shared copy, so all fourteen of you see the same draft, trades and standings. Ask whoever set up the site for the code.</p>
+    <p class="note">Off by default: without this, every browser keeps its own private copy and nothing is shared. Enter the league code to put this device on the shared copy, so all fourteen of you see the same draft, trades and standings. Ask whoever set up the site for the code. Pick your own team under &ldquo;I am&rdquo;, and tick Commissioner as well if you run the league &mdash; several people can.</p>
     <div class="row">
       <div style="min-width:170px"><label class="f">League code</label><input type="text" id="netCode" placeholder="shared code"></div>
       <div style="min-width:90px"><label class="f">Season</label><input type="text" id="netSeason" placeholder="2027"></div>
       <div style="flex:1;min-width:170px"><label class="f">I am</label><select id="netMe"></select></div>
+      <div style="align-self:flex-end"><label class="row" style="gap:6px;font-size:13px;color:var(--muted)">
+        <input type="checkbox" id="netCommish" style="width:auto"> Commissioner</label></div>
       <div style="align-self:flex-end" class="row">
         <button class="btn" id="netConnect">Join shared league</button>
         <button class="btn ghost" id="netLeave">Work offline</button>
@@ -606,7 +608,8 @@ var ROSTER_L2 = ["Pablo","Reuel","Josh","Dom","Tracy","Aarya","Megan"];
 /* ---------- state ---------- */
 var KEY = "ca27:v3";
 var S = null;
-var ui = { tab:"setup", rosterL:null, scoreL:"all", draftL:null, poolQ:"", poolCat:"", wireQ:"", grossQ:"" };
+var ui = { tab:"setup", rosterL:null, scoreL:"all", draftL:null, poolQ:"", poolCat:"", wireQ:"", grossQ:"",
+           me:null, commish:true };
 var MAX_LEAGUES = 8;
 
 function uid(p){ return p + "_" + Math.random().toString(36).slice(2,8); }
@@ -662,7 +665,7 @@ function leagueHue(id){ return "var(--lg" + (leagueIndex(id) % 8) + ")"; }
    the local copy as a cache. Every write sends the etag we last read; if somebody
    else has written since, the server refuses and returns the live copy instead of
    letting one person's pick overwrite another's. */
-var CODE_KEY = "ca27:code", ME_KEY = "ca27:me";
+var CODE_KEY = "ca27:code", ME_KEY = "ca27:me", COMMISH_KEY = "ca27:commish";
 var net = {
   path:"/api/league", season:"2027", code:"",
   etag:null, mode:"local", msg:"", err:false,
@@ -694,12 +697,14 @@ function queueTeamId(lg){
   if(mine) return mine;
   return isCommish() ? onClock(lg) : null;
 }
-/* "I am" on Commissioner means no team, which is what unlocks the league-wide controls.
-   This is a guard against mistakes, not security: anyone can switch the dropdown. */
-function isCommish(){ return !ui.me; }
+/* Which team you are and whether you run the league are separate things: the commissioner
+   usually plays as well, and a league can have several. Any number of people can tick the
+   box, and ticking it does not give up a roster. A guard against mistakes, not security —
+   it lives in each person's own browser. */
+function isCommish(){ return !!ui.commish; }
 function commishOnly(what){
   if(isCommish()) return false;
-  flash("Only the commissioner can " + what + ". Set \u201cI am\u201d to Commissioner on the Setup tab if that is you.");
+  flash("Only a commissioner can " + what + ". Tick Commissioner on the Setup tab if that is you.");
   return true;
 }
 function schedulePush(){
@@ -1545,7 +1550,7 @@ function renderDraft(){
   var mine = myTeamId(lg);
   /* Anyone with a team can only pick on their own turn, and someone whose team is in a
      different league cannot pick here at all. Only Commissioner picks for everybody. */
-  var myTurn = ui.me ? (!!mine && mine === tid) : true;
+  var myTurn = isCommish() ? true : (ui.me ? (!!mine && mine === tid) : true);
   if(tid && !myTurn){
     document.getElementById("openSlots").innerHTML = '<p class="empty">' +
       (mine
@@ -2065,7 +2070,9 @@ function renderNetStatus(){
   var el = document.getElementById("netStatus");
   if(!el) return;
   el.className = net.err ? "bad" : "note";
-  var extra = net.mode === "live" && ui.me ? "  ·  Picking as " + meLabel() : "";
+  var who = ui.me ? "Picking as " + meLabel() : "No team";
+  if(isCommish()) who += ui.me ? " · commissioner" : " · commissioner only";
+  var extra = "  \u00b7  " + who;
   el.textContent = (net.msg || "Working offline. Changes stay on this device only.") + extra;
 }
 function renderMePicker(){
@@ -2075,7 +2082,7 @@ function renderMePicker(){
     return l.id + ":" + l.name + ":" + l.teams.map(function(t){ return t.id + t.name; }).join(",");
   }).join("|");
   if(sel.dataset.sig !== sig){
-    sel.innerHTML = '<option value="">Commissioner — can pick for anyone</option>' +
+    sel.innerHTML = '<option value="">No team</option>' +
       S.leagues.map(function(l){
         return '<optgroup label="' + esc(l.name) + '">' + l.teams.map(function(t){
           return '<option value="' + l.id + '|' + t.id + '">' + esc(t.name) + '</option>';
@@ -2084,6 +2091,8 @@ function renderMePicker(){
     sel.dataset.sig = sig;
   }
   sel.value = ui.me ? (ui.me.leagueId + "|" + ui.me.teamId) : "";
+  var box = document.getElementById("netCommish");
+  if(box) box.checked = isCommish();
 }
 function renderSyncStatus(){
   var el = document.getElementById("syncStatus");
@@ -2305,7 +2314,7 @@ document.body.addEventListener("click", function(e){
     var lgp = L(ui.draftL), ptid = onClock(lgp);
     if(!ptid){ flash("No draft running."); return; }
     var myp = myTeamId(lgp);
-    if(ui.me && myp !== ptid){
+    if(!isCommish() && ui.me && myp !== ptid){
       flash(myp
         ? "It is " + teamName(lgp, ptid) + "'s pick, not yours."
         : "You are not in " + lgp.name + ", so you cannot pick here.");
@@ -2353,7 +2362,7 @@ document.body.addEventListener("click", function(e){
     var flg = L(ui.draftL), ftid = onClock(flg);
     if(!ftid){ flash("No draft running."); return; }
     var fme = myTeamId(flg);
-    if(ui.me && fme !== ftid){ flash("Not your pick."); return; }
+    if(!isCommish() && ui.me && fme !== ftid){ flash("Not your pick."); return; }
     var ferr = makePick(flg, ftid, fp[0], fp[1]);
     if(ferr) flash(ferr);
     else flash(teamName(flg, ftid) + " drafted " + film(fp[0]).title + " into " + CAT_LABEL[fp[1]] + ".");
@@ -2484,7 +2493,18 @@ document.body.addEventListener("change", function(e){
       try{ localStorage.setItem(ME_KEY, JSON.stringify(ui.me)); }catch(e){}
     }
     render();
-    flash(ui.me ? "You are " + meLabel() + "." : "Commissioner mode — you can pick for anyone.");
+    flash(ui.me
+      ? "You are " + meLabel() + (isCommish() ? ", and a commissioner." : ".")
+      : "No team selected" + (isCommish() ? " — commissioner only." : "."));
+    return;
+  }
+  if(el.id === "netCommish"){
+    ui.commish = el.checked;
+    try{ localStorage.setItem(COMMISH_KEY, ui.commish ? "1" : "0"); }catch(e){}
+    render();
+    flash(ui.commish
+      ? "Commissioner on — you can run the draft and pick for anyone."
+      : "Commissioner off" + (ui.me ? " — you can only pick on your own turn." : "."));
     return;
   }
   if(el.id === "syncChart"){ S.sync.chart = el.value; save(); syncNow(false); return; }
@@ -2535,6 +2555,11 @@ function boot(){
     var savedMe = JSON.parse(localStorage.getItem(ME_KEY) || "null");
     if(savedMe && savedMe.leagueId && savedMe.teamId) ui.me = savedMe;
   }catch(e){}
+  try{
+    var savedC = localStorage.getItem(COMMISH_KEY);
+    /* no stored choice: a browser with no team is the commissioner, as it was before */
+    ui.commish = savedC == null ? !ui.me : savedC === "1";
+  }catch(e){ ui.commish = !ui.me; }
   normalizeState();
   document.getElementById("syncUrl").value = S.sync.url;
   document.getElementById("syncYear").value = S.sync.year;
