@@ -913,13 +913,28 @@ function matchFilm(idx, row){
   }
   return null;
 }
+/* Which year a chart row belongs to, from its date or its slug. */
+function rowYear(row){
+  var m = String(row.releaseDate || "").match(/((?:19|20)\d\d)\s*$/);
+  if(m) return parseInt(m[1], 10);
+  m = String(row.slug || "").match(/\(((?:19|20)\d\d)/);
+  return m ? parseInt(m[1], 10) : null;
+}
 function applyRows(rows){
   var idx = buildIndexes();
-  var rep = { updated:0, same:0, locked:[], unmatched:[], blank:0, ambiguous:[] };
+  var rep = { updated:0, same:0, locked:[], unmatched:[], blank:0, ambiguous:[], wrongYear:[] };
   rows.forEach(function(row){
     var hit = matchFilm(idx, row);
     if(hit === "ambiguous"){ rep.ambiguous.push(row.title); return; }
     if(!hit){ rep.unmatched.push(row.title); return; }
+    /* Franchises reuse titles: PAW Patrol: The Dino Movie is a 2026 film and the pool holds
+       a 2027 one. Matching on title alone credits one film's gross to the other. Reject only
+       when both years are known, so a hand-added movie dated "TBD" still matches. */
+    var ry = rowYear(row), fd = filmDate(film(hit));
+    if(ry && fd && fd.getFullYear() !== ry){
+      rep.wrongYear.push(row.title + " (chart " + ry + ", pool " + fd.getFullYear() + ")");
+      return;
+    }
     var val = parseMoney(row.gross);
     if(val === null){ rep.blank++; return; }
     if(S.manual[hit]){ rep.locked.push(film(hit).title); return; }
@@ -944,9 +959,20 @@ function syncSummary(rep, count){
   if(rep.same) bits.push(rep.same + " unchanged");
   if(rep.locked.length) bits.push(rep.locked.length + " left alone because you typed over them");
   if(rep.ambiguous.length) bits.push(rep.ambiguous.length + " ambiguous");
+  if(rep.wrongYear.length) bits.push(rep.wrongYear.length + " skipped as another year's film");
   var miss = missingFromChart();
   if(miss) bits.push(miss + " drafted " + (miss === 1 ? "film has" : "films have") + " nothing on the chart yet");
-  return bits.join(" · ") + ".";
+  var out = bits.join(" \u00b7 ") + ".";
+  /* Name the near-misses: this is how a typo in a pool title gets spotted. */
+  if(rep.wrongYear.length){
+    out += " Same title, different film: " + rep.wrongYear.slice(0,3).join("; ") +
+      (rep.wrongYear.length > 3 ? ", and " + (rep.wrongYear.length - 3) + " more" : "") + ".";
+  }
+  if(rep.unmatched.length){
+    out += " On the chart but not in the pool: " + rep.unmatched.slice(0,5).join(", ") +
+      (rep.unmatched.length > 5 ? ", and " + (rep.unmatched.length - 5) + " more" : "") + ".";
+  }
+  return out;
 }
 var syncing = false, syncTimer = null;
 function syncNow(quiet){
