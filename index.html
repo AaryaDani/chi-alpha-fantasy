@@ -234,9 +234,13 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;padding:16px 12px 3
         <div id="openSlots"></div>
       </div>
       <div class="card" style="margin-bottom:12px">
-        <h2 style="font-size:17px">Queue</h2>
-        <p class="note">Per team, used when that team autopicks.</p>
+        <h2 style="font-size:17px">Queue · <span id="queueWho"></span></h2>
+        <p class="note">Yours to fill in before your turn. Autopick takes the first movie here that still fits.</p>
         <div id="queue"></div>
+      </div>
+      <div class="card" style="margin-bottom:12px">
+        <h2 style="font-size:17px">Recent picks</h2>
+        <div id="ticker"></div>
       </div>
       <div class="card">
         <h2 style="font-size:17px">Draft board</h2>
@@ -550,6 +554,14 @@ function meLabel(){
 function myTeamId(lg){
   return (ui.me && ui.me.leagueId === lg.id) ? ui.me.teamId : null;
 }
+/* Whose queue this browser is editing. It used to be the team on the clock, which meant
+   you could not queue anything before your turn — the one thing a queue is for — and
+   pressing "+ Queue" wrote into somebody else's list. */
+function queueTeamId(lg){
+  var mine = myTeamId(lg);
+  if(mine) return mine;
+  return isCommish() ? onClock(lg) : null;
+}
 /* "I am" on Commissioner means no team, which is what unlocks the league-wide controls.
    This is a guard against mistakes, not security: anyone can switch the dropdown. */
 function isCommish(){ return !ui.me; }
@@ -561,6 +573,42 @@ function commishOnly(what){
 function schedulePush(){
   if(net.saveTimer) clearTimeout(net.saveTimer);
   net.saveTimer = setTimeout(pushState, 500);
+}
+/* A remote update re-renders everything. Mid-draft that happens every four seconds, so
+   without this the movie list scrolls back to the top while you are reading it and a
+   half-typed team name or gross figure disappears. */
+var HOLD_FOCUS = "[data-tname],[data-gross],#netCode,#netSeason,#nmTitle,#nmStudio,#nmDate,#syncUrl,#syncYear";
+function typingNow(){
+  var a = document.activeElement;
+  try{ return !!(a && a.matches && a.matches(HOLD_FOCUS)); }catch(e){ return false; }
+}
+function captureView(){
+  var snap = { scrolls:[], key:null, start:null, end:null };
+  Array.prototype.forEach.call(document.querySelectorAll(".pool"), function(el){
+    snap.scrolls.push([el, el.scrollTop]);
+  });
+  var a = document.activeElement;
+  if(a && (a.tagName === "INPUT" || a.tagName === "SELECT")){
+    snap.key = a.id ? "#" + a.id
+      : a.dataset.gross ? '[data-gross="' + a.dataset.gross + '"]'
+      : a.dataset.tname ? '[data-tname="' + a.dataset.tname + '"]'
+      : a.dataset.lgname ? '[data-lgname="' + a.dataset.lgname + '"]'
+      : null;
+    try{ snap.start = a.selectionStart; snap.end = a.selectionEnd; }catch(e){}
+  }
+  return snap;
+}
+function restoreView(snap){
+  snap.scrolls.forEach(function(pair){
+    if(pair[0] && pair[0].isConnected) pair[0].scrollTop = pair[1];
+  });
+  if(!snap.key) return;
+  var el = document.querySelector(snap.key);
+  if(!el) return;
+  el.focus();
+  if(snap.start != null){
+    try{ el.setSelectionRange(snap.start, snap.end); }catch(e){}
+  }
 }
 function adoptRemote(payload, note){
   if(!payload || !payload.state) return;
@@ -615,6 +663,8 @@ function pull(quiet){
       }
       if(!res.b.exists) return;
       if(res.b.etag && res.b.etag === net.etag){ net.lastAt = Date.now(); return; }
+      /* Never yank the page out from under someone mid-keystroke; take it next cycle. */
+      if(typingNow()){ netSay("An update is waiting — it will land when you stop typing.", false); return; }
       adoptRemote(res.b, quiet ? null : "Updated from the league.");
       netSay("Updated" + (res.b.by ? " after " + res.b.by + " made a change" : "") + ".", false);
     })
@@ -650,6 +700,15 @@ function connect(quiet){
       if(res.status !== 200 || !res.b.ok){ net.mode = "local"; netSay(res.b.error || ("HTTP " + res.status), true); return; }
       net.mode = "live";
       if(res.b.exists){
+        /* Adopting replaces whatever is in this browser. Say so when there is work to lose. */
+        var localPicks = S.leagues.reduce(function(n, l){ return n + l.picks.length; }, 0);
+        if(!quiet && localPicks && !confirm(
+            "The shared league already exists. Joining replaces the " + localPicks +
+            " pick" + (localPicks === 1 ? "" : "s") + " in this browser with the shared copy.\n\nJoin anyway?")){
+          net.mode = "local";
+          netSay("Stayed offline. Nothing was changed.", false);
+          return;
+        }
         adoptRemote(res.b, quiet ? null : "Joined the shared league.");
         netSay("Joined. Last change " + (res.b.by ? "by " + res.b.by : "") +
           (res.b.updatedAt ? " at " + new Date(res.b.updatedAt).toLocaleString() : "") + ".", false);
@@ -1080,6 +1139,17 @@ function standings(lg){
   }).sort(function(a,b){ return (b.total - a.total) || (b.top - a.top); });
 }
 
+/* The tab title is the only way to notice your turn while you are in another tab. */
+var BASE_TITLE = "Chi Alpha Fantasy \u00b7 Draft 2027";
+function updateTitle(){
+  var mine = null, lgm = null;
+  if(ui.me){
+    lgm = L(ui.me.leagueId);
+    if(lgm) mine = onClock(lgm) === ui.me.teamId;
+  }
+  document.title = mine ? "\u23F0 Your pick \u00b7 " + lgm.name : BASE_TITLE;
+}
+
 /* ---------- render ---------- */
 function go(tab){
   ui.tab = tab;
@@ -1092,8 +1162,11 @@ function go(tab){
   render();
 }
 function render(){
+  var snap = captureView();
   renderSetup(); renderDraft(); renderRosters(); renderTrades(); renderWaivers(); renderGross(); renderStandings();
   renderSyncStatus(); renderNetStatus(); renderMePicker();
+  restoreView(snap);
+  updateTitle();
 }
 
 /* setup */
@@ -1242,14 +1315,29 @@ function renderDraft(){
         '<button class="btn ghost sm" data-queue="' + f.id + '">+ Queue</button></td></tr>';
     }).join("") + '</tbody></table>' : '<p class="empty" style="padding:12px">No movies match that search.</p>';
 
-  var qlist = tid ? (lg.queue[tid] || []) : [];
-  document.getElementById("queue").innerHTML = tid
+  var qtid = queueTeamId(lg);
+  var qlist = qtid ? (lg.queue[qtid] || []) : [];
+  document.getElementById("queueWho").textContent = qtid ? teamName(lg, qtid) : "";
+  document.getElementById("queue").innerHTML = qtid
     ? (qlist.length ? qlist.map(function(fid,i){
         var f = film(fid); if(!f) return "";
         return '<div class="q"><span style="color:var(--muted);width:18px">' + (i+1) + '</span><span style="flex:1">' + esc(f.title) + '</span>' +
           '<button class="btn x" data-dequeue="' + fid + '">✕</button></div>';
-      }).join("") : '<p class="empty">Nothing queued for ' + esc(teamName(lg,tid)) + '.</p>')
-    : '<p class="empty">Queue opens when a draft is running.</p>';
+      }).join("") : '<p class="empty">Nothing queued yet. Add movies before your turn comes round.</p>')
+    : '<p class="empty">Pick your team under &ldquo;I am&rdquo; on the Setup tab to keep a queue.</p>';
+
+  var recent = lg.picks.slice().sort(function(a,b){
+    return (b.overall || 0) - (a.overall || 0);
+  }).slice(0, 8);
+  document.getElementById("ticker").innerHTML = recent.length
+    ? recent.map(function(p){
+        var f = film(p.filmId);
+        return '<div class="q"><span class="badge" style="width:58px">' +
+          (p.via === "draft" ? "R" + p.round + " \u00b7 " + p.overall : p.via) + '</span>' +
+          '<span style="flex:1"><strong>' + esc(teamName(lg, p.teamId)) + '</strong> &rarr; ' +
+          esc(f ? f.title : "?") + '</span>' + catTag(f ? f.cat : "WILD") + '</div>';
+      }).join("")
+    : '<p class="empty">No picks yet.</p>';
 
   document.getElementById("board").innerHTML = boardHtml(lg, tid);
 }
@@ -1736,14 +1824,14 @@ document.body.addEventListener("click", function(e){
     render(); return;
   }
   if(d.queue){
-    var lgq = L(ui.draftL), qt = onClock(lgq);
-    if(!qt){ flash("Queue opens once a draft starts."); return; }
+    var lgq = L(ui.draftL), qt = queueTeamId(lgq);
+    if(!qt){ flash("Pick your team under \u201cI am\u201d on the Setup tab to keep a queue."); return; }
     lgq.queue[qt] = lgq.queue[qt] || [];
     if(lgq.queue[qt].indexOf(d.queue) < 0) lgq.queue[qt].push(d.queue);
     save(); render(); return;
   }
   if(d.dequeue){
-    var lgd = L(ui.draftL), dt = onClock(lgd);
+    var lgd = L(ui.draftL), dt = queueTeamId(lgd);
     if(dt && lgd.queue[dt]) lgd.queue[dt] = lgd.queue[dt].filter(function(x){ return x !== d.dequeue; });
     save(); render(); return;
   }
