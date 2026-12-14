@@ -120,6 +120,15 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   color:var(--cc);background:color-mix(in srgb, var(--cc) 14%, transparent)}
 .cat.ACTION{--cc:var(--cACTION)} .cat.ANIM{--cc:var(--cANIM)} .cat.COMEDY{--cc:var(--cCOMEDY)}
 .cat.DRAMA{--cc:var(--cDRAMA)} .cat.WILD{--cc:var(--cWILD)}
+.catchips{display:inline-flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.catchip{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;
+  border-radius:4px;border:1px dashed var(--line);background:none;color:var(--muted)}
+.catchip:hover:not(:disabled){border-color:var(--cc);color:var(--cc)}
+.catchip.on{border-style:solid;border-color:color-mix(in srgb, var(--cc) 45%, transparent);
+  color:var(--cc);background:color-mix(in srgb, var(--cc) 14%, transparent)}
+.catchip.ACTION{--cc:var(--cACTION)} .catchip.ANIM{--cc:var(--cANIM)} .catchip.COMEDY{--cc:var(--cCOMEDY)}
+.catchip.DRAMA{--cc:var(--cDRAMA)} .catchip.WILD{--cc:var(--cWILD)}
+.catchip:disabled{cursor:default}
 .mvlink{color:var(--link);text-decoration:none;font-weight:600}
 .mvlink:hover{text-decoration:underline}
 .slotcell{font-family:"Roboto Condensed",Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:.07em;
@@ -348,7 +357,10 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;padding:16px 12px 3
       <button class="btn ghost sm" id="clearGross">Clear all grosses</button>
       <button class="btn ghost sm" id="clearLocks">Unlock typed values</button>
       <label class="row" style="gap:6px;font-size:13px;color:var(--muted)"><input type="checkbox" id="onlyRostered" style="width:auto" checked> Drafted movies only</label>
+      <label class="row" style="gap:6px;font-size:13px;color:var(--muted)"><input type="checkbox" id="onlyBlank" style="width:auto"> Missing a gross</label>
+      <input type="text" id="grossSearch" placeholder="Search title or studio" style="flex:1;min-width:150px">
     </div>
+    <p class="note" id="grossCount" style="margin:0 0 6px"></p>
     <div class="pool" id="grossList"></div>
   </div>
 </section>
@@ -399,6 +411,29 @@ var ROSTER_SIZE = SLOT_ROWS.length;   /* 10 */
 var MAX_TEAMS = 7;
 
 function slotCat(slotId){ return slotId ? slotId.split("#")[0] : null; }
+var REAL_CATS = CATS.filter(function(c){ return c.id !== "WILD"; }).map(function(c){ return c.id; });
+
+/* A film can be eligible for more than one category, or for all of them. `cats` holds the
+   list; `any` overrides it. Older saves carry a single `cat`, so read through this. */
+function catsOf(f){
+  if(!f) return [];
+  if(f.any) return REAL_CATS.slice();
+  if(f.cats && f.cats.length) return f.cats.filter(function(c){ return REAL_CATS.indexOf(c) > -1; });
+  return f.cat ? [f.cat] : [];
+}
+function hasCat(f, c){ return catsOf(f).indexOf(c) > -1; }
+function primaryCat(f){ var cs = catsOf(f); return cs.length ? cs[0] : "WILD"; }
+function catLabels(f){
+  if(f && f.any) return "wild card";
+  var cs = catsOf(f).map(function(c){ return CAT_LABEL[c]; });
+  if(!cs.length) return "uncategorised";
+  if(cs.length === 1) return cs[0];
+  return cs.slice(0, -1).join(", ") + " or " + cs[cs.length - 1];
+}
+function catSummary(f){
+  if(f && f.any) return '<span class="cat WILD">Any category</span>';
+  return catsOf(f).map(function(c){ return catTag(c); }).join(" ");
+}
 
 /* ---------- 2027 slate ----------
    Every wide release on The Numbers' 2027 theatrical schedule as of 14 Dec 2026:
@@ -581,14 +616,14 @@ var ROSTER_L2 = ["Pablo","Reuel","Josh","Dom","Tracy","Aarya","Megan"];
 /* ---------- state ---------- */
 var KEY = "ca27:v3";
 var S = null;
-var ui = { tab:"setup", rosterL:null, scoreL:"all", draftL:null, poolQ:"", poolCat:"", wireQ:"" };
+var ui = { tab:"setup", rosterL:null, scoreL:"all", draftL:null, poolQ:"", poolCat:"", wireQ:"", grossQ:"" };
 var MAX_LEAGUES = 8;
 
 function uid(p){ return p + "_" + Math.random().toString(36).slice(2,8); }
 
 function freshState(){
   var films = SLATE.map(function(r,i){
-    return { id:"f"+i, title:r[0], studio:r[1], date:r[2], cat:r[3], sample:r[4], only:null };
+    return { id:"f"+i, title:r[0], studio:r[1], date:r[2], cats:[r[3]], any:false, sample:r[4], only:null };
   });
   function team(n){ return { id:uid("p"), name:n }; }
   return {
@@ -942,7 +977,7 @@ function assignSlots(films){
     if(i === order.length) return true;
     var f = order[i];
     if(!f) return false;
-    var opts = f.cat === "WILD" ? ["WILD"] : [f.cat, "WILD"];
+    var opts = catsOf(f).concat(["WILD"]);
     for(var k=0;k<opts.length;k++){
       var c = opts[k];
       if(used[c] >= CAP[c]) continue;
@@ -1172,31 +1207,46 @@ function fits(lg, tid, f){
    slots. Every category must keep back enough films to cover what the league still
    owes it, or the draft dead-ends with somebody unable to fill a slot. */
 function strands(lg, tid, f){
-  var supply = {}, need = {};
-  CATS.forEach(function(c){ supply[c.id] = 0; need[c.id] = 0; });
-  var total = 0;
-  availableFilms(lg).forEach(function(a){
-    if(a.id === f.id) return;
-    supply[a.cat] = (supply[a.cat] || 0) + 1;
-    total++;
-  });
+  if(!f) return false;
+  var pool = availableFilms(lg).filter(function(a){ return a.id !== f.id; });
+  var need = {};
+  REAL_CATS.forEach(function(c){ need[c] = 0; });
   var slotsLeft = 0;
+  /* Which of this team's own-category slots the pick itself takes. A multi-category film
+     could go to any of them, so assume the one that helps the league least. */
+  var takes = null;
+  if(f && !f.any){
+    var opts = catsOf(f).filter(function(c){ return dedicatedOpen(lg, tid, c) > 0; });
+    if(opts.length === 1) takes = opts[0];
+  }
   lg.teams.forEach(function(t){
     var held = rosterOf(lg, t.id).length + (t.id === tid ? 1 : 0);
     slotsLeft += ROSTER_SIZE - held;
-    CATS.forEach(function(c){
-      if(c.id === "WILD") return;
-      var open = dedicatedOpen(lg, t.id, c.id);
-      /* the pick itself takes one of this team's own-category slots when one is open */
-      if(t.id === tid && f.cat === c.id && open > 0) open--;
-      need[c.id] += open;
+    REAL_CATS.forEach(function(c){
+      var open = dedicatedOpen(lg, t.id, c);
+      if(t.id === tid && c === takes && open > 0) open--;
+      need[c] += open;
     });
   });
-  if(total < slotsLeft) return true;
-  for(var i=0;i<CATS.length;i++){
-    var c = CATS[i].id;
-    if(c === "WILD") continue;
-    if(supply[c] < need[c]) return true;
+  if(pool.length < slotsLeft) return true;
+
+  /* Hall's condition. A film eligible for two categories can still only fill one slot, so
+     checking each category alone would double-count it. Instead, for every combination of
+     categories, the films eligible for at least one of them must cover their combined need. */
+  for(var mask = 1; mask < (1 << REAL_CATS.length); mask++){
+    var subset = [], want = 0;
+    for(var i = 0; i < REAL_CATS.length; i++){
+      if(mask & (1 << i)){ subset.push(REAL_CATS[i]); want += need[REAL_CATS[i]]; }
+    }
+    if(!want) continue;
+    var can = 0;
+    for(var j = 0; j < pool.length; j++){
+      var cs = catsOf(pool[j]);
+      for(var k = 0; k < subset.length; k++){
+        if(cs.indexOf(subset[k]) > -1){ can++; break; }
+      }
+    }
+    if(can < want) return true;
   }
   return false;
 }
@@ -1217,9 +1267,9 @@ function makePick(lg, tid, filmId){
   if(takenIds(lg).indexOf(filmId) > -1) return "Already drafted in this league.";
   if(!openInLeague(f, lg.id)) return "Not available in " + lg.name + ".";
   if(!assignSlots(rosterOf(lg,tid).map(function(p){ return film(p.filmId); }).concat([f])))
-    return teamName(lg,tid) + " has no " + CAT_LABEL[f.cat] + " or Wild Card slot left.";
+    return teamName(lg,tid) + " has no " + catLabels(f) + " or Wild Card slot left.";
   if(strands(lg, tid, f))
-    return "Taking " + f.title + " here would leave the league short of " + CAT_LABEL[f.cat] +
+    return "Taking " + f.title + " here would leave the league short of " + catLabels(f) +
       " titles for slots other teams still have to fill. Add more to the pool, or pick from another category.";
   var round = Math.floor(lg.draft.at / lg.order.length) + 1;
   lg.picks.push({ teamId:tid, filmId:filmId, round:round, overall:lg.draft.at + 1, via:"draft" });
@@ -1259,7 +1309,9 @@ function autoPick(lg){
     pool.sort(function(a,b){ return b.sample - a.sample; });
     /* Fill a dedicated category slot before spending a Wild Card. Burning both Wild Cards
        on blockbusters early can leave a team needing a category the pool has run out of. */
-    var needed = pool.filter(function(f){ return dedicatedOpen(lg, tid, f.cat) > 0; });
+    var needed = pool.filter(function(f){
+      return catsOf(f).some(function(c){ return dedicatedOpen(lg, tid, c) > 0; });
+    });
     if(needed.length) pickId = needed[0].id;
     else if(pool.length) pickId = pool[0].id;
   }
@@ -1385,7 +1437,7 @@ function renderSetup(){
     var n = lg.teams.length;
     var pool = availableFilms(lg).concat(lg.picks.map(function(p){ return film(p.filmId); })).filter(Boolean);
     var short = CATS.filter(function(c){ return c.id !== "WILD"; }).map(function(c){
-      var have = pool.filter(function(f){ return f.cat === c.id; }).length;
+      var have = pool.filter(function(f){ return hasCat(f, c.id); }).length;
       var need = n * c.cap;
       return have < need ? c.label + " (" + have + " of " + need + ")" : null;
     }).filter(Boolean);
@@ -1394,7 +1446,7 @@ function renderSetup(){
     if(total < needTotal) msgs.push("pool has " + total + " movies but " + n + " teams need " + needTotal);
     if(short.length) msgs.push("short on " + short.join(", "));
     var tight = CATS.filter(function(c){ return c.id !== "WILD"; }).map(function(c){
-      var have = pool.filter(function(f){ return f.cat === c.id; }).length;
+      var have = pool.filter(function(f){ return hasCat(f, c.id); }).length;
       return have < n * (c.cap + 1) ? c.label : null;
     }).filter(Boolean);
     return msgs.length
@@ -1483,7 +1535,7 @@ function renderDraft(){
 
   var q = ui.poolQ.toLowerCase();
   var list = availableFilms(lg).filter(function(f){
-    if(ui.poolCat && f.cat !== ui.poolCat) return false;
+    if(ui.poolCat && !hasCat(f, ui.poolCat)) return false;
     if(!q) return true;
     return (f.title + " " + f.studio).toLowerCase().indexOf(q) > -1;
   }).sort(function(a,b){ return b.sample - a.sample; });
@@ -1492,7 +1544,7 @@ function renderDraft(){
     '<th>Movie</th><th>Release</th><th class="num">Sample</th><th></th></tr></thead><tbody>' +
     list.map(function(f){
       var ok = tid && myTurn && fits(lg, tid, f);
-      return '<tr><td>' + filmAnchor(f) + '<br>' + catTag(f.cat) + ' ' + onlyTag(f) +
+      return '<tr><td>' + filmAnchor(f) + '<br>' + catSummary(f) + ' ' + onlyTag(f) +
         '<br><span class="badge">' + esc(f.studio) + '</span></td>' +
         '<td class="badge">' + esc(f.date) + '</td>' +
         '<td class="num est">' + money(f.sample) + '</td>' +
@@ -1522,7 +1574,7 @@ function renderDraft(){
         return '<div class="q"><span class="badge" style="width:58px">' +
           (p.via === "draft" ? "R" + p.round + " \u00b7 " + p.overall : p.via) + '</span>' +
           '<span style="flex:1"><strong>' + esc(teamName(lg, p.teamId)) + '</strong> &rarr; ' +
-          esc(f ? f.title : "?") + '</span>' + catTag(f ? f.cat : "WILD") + '</div>';
+          esc(f ? f.title : "?") + '</span>' + catTag(f ? primaryCat(f) : "WILD") + '</div>';
       }).join("")
     : '<p class="empty">No picks yet.</p>';
 
@@ -1620,7 +1672,7 @@ function renderTrades(){
       (rs.length ? rs.map(function(p){
         var f = film(p.filmId);
         return '<label class="q" style="cursor:pointer"><input type="checkbox" data-side="' + (i ? "b" : "a") + '" value="' + p.filmId + '" style="width:auto">' +
-          '<span style="flex:1">' + esc(f ? f.title : "?") + '</span>' + catTag(f ? f.cat : "WILD") + '</label>';
+          '<span style="flex:1">' + esc(f ? f.title : "?") + '</span>' + catTag(f ? primaryCat(f) : "WILD") + '</label>';
       }).join("") : '<p class="empty">No movies yet.</p>') + '</div>';
   }).join("");
 
@@ -1732,7 +1784,7 @@ function renderWaivers(){
   function wireRow(f){
     var out = hasReleased(f);
     var g = S.gross[f.id];
-    return '<tr><td>' + filmAnchor(f) + '<br>' + catTag(f.cat) + ' ' + onlyTag(f) + '</td>' +
+    return '<tr><td>' + filmAnchor(f) + '<br>' + catSummary(f) + ' ' + onlyTag(f) + '</td>' +
       '<td class="badge">' + esc(f.date) + '</td>' +
       '<td class="num ' + (g != null && g !== "" ? 'money' : 'est') + '">' +
         (g != null && g !== "" ? money(g) : money(f.sample)) + '</td>' +
@@ -1859,6 +1911,72 @@ function removeFilm(id){
   flash(f.title + " removed" + (holders.length ? ". " + holders.length + " slot" + (holders.length > 1 ? "s" : "") + " freed." : "."));
 }
 
+/* A category change can make an existing roster illegal: a team holding this film in a
+   dedicated Animation slot with both Wild Cards already spent has nowhere to put it once
+   it becomes an Action film. Check every holder first and refuse rather than corrupt. */
+/* Narrowing what a film can cover may strand a roster; widening never does. Either way,
+   check every holder and put it back rather than leave a roster unfillable. */
+function setFilmCats(id, cats, any){
+  var f = film(id);
+  if(!f) return;
+  var wasCats = (f.cats || (f.cat ? [f.cat] : [])).slice(), wasAny = !!f.any;
+  if(!any && (!cats || !cats.length)){
+    flash("A movie needs at least one category, or set it to Any.");
+    render();
+    return;
+  }
+  f.cats = cats.slice();
+  f.any = !!any;
+  delete f.cat;
+  var blocked = null;
+  S.leagues.forEach(function(lg){
+    if(blocked) return;
+    lg.teams.forEach(function(t){
+      if(blocked) return;
+      var rs = rosterOf(lg, t.id);
+      if(!rs.some(function(p){ return p.filmId === id; })) return;
+      if(!assignSlots(rs.map(function(p){ return film(p.filmId); }))){
+        blocked = teamName(lg, t.id) + " (" + lg.name + ")";
+      }
+    });
+  });
+  if(blocked){
+    f.cats = wasCats; f.any = wasAny;
+    flash("Can't change " + f.title + " that way — " + blocked +
+      " would have no slot for it. Trade or drop it first.");
+    render();
+    return;
+  }
+  S.leagues.forEach(function(lg){
+    lg.teams.forEach(function(t){
+      if(rosterOf(lg, t.id).some(function(p){ return p.filmId === id; })) reslot(lg, t.id);
+    });
+  });
+  save(); render();
+  flash(f.title + " is now " + (f.any ? "a wild card, eligible for any slot"
+    : catsOf(f).map(function(c){ return CAT_LABEL[c]; }).join(" and ")) + ".");
+}
+function toggleFilmCat(id, which){
+  var f = film(id);
+  if(!f) return;
+  if(which === "ANY"){
+    /* keep the stored list rather than catsOf(), which reads as all four while Any is on,
+       so switching Any off returns the film to the categories it actually had */
+    var stored = (f.cats && f.cats.length) ? f.cats.slice() : (f.cat ? [f.cat] : REAL_CATS.slice());
+    setFilmCats(id, stored, !f.any);
+    return;
+  }
+  if(f.any){
+    /* coming off Any, keep everything except the one just clicked */
+    setFilmCats(id, REAL_CATS.filter(function(c){ return c !== which; }), false);
+    return;
+  }
+  var cur = catsOf(f);
+  var at = cur.indexOf(which);
+  var next = at > -1 ? cur.filter(function(c){ return c !== which; }) : cur.concat([which]);
+  setFilmCats(id, next, false);
+}
+
 function addMovie(){
   var title = document.getElementById("nmTitle").value.trim();
   if(!title){ flash("Give the movie a title."); return; }
@@ -1867,7 +1985,8 @@ function addMovie(){
     id: uid("f"), title: title,
     studio: document.getElementById("nmStudio").value.trim() || "—",
     date: document.getElementById("nmDate").value.trim() || "TBD",
-    cat: document.getElementById("nmCat").value,
+    cats: [document.getElementById("nmCat").value],
+    any: false,
     only: document.getElementById("nmLeague").value || null,
     sample: 0
   });
@@ -1919,9 +2038,18 @@ function renderSyncStatus(){
 /* box office */
 function renderGross(){
   var onlyR = document.getElementById("onlyRostered").checked;
+  var onlyB = document.getElementById("onlyBlank").checked;
+  var gq = (ui.grossQ || "").toLowerCase();
   var rostered = {};
   S.leagues.forEach(function(lg){ lg.picks.forEach(function(p){ rostered[p.filmId] = true; }); });
-  var list = S.films.filter(function(f){ return !onlyR || rostered[f.id]; });
+  var list = S.films.filter(function(f){
+    if(onlyR && !rostered[f.id]) return false;
+    if(onlyB && S.gross[f.id] != null && S.gross[f.id] !== "") return false;
+    if(gq && (f.title + " " + f.studio).toLowerCase().indexOf(gq) < 0) return false;
+    return true;
+  });
+  document.getElementById("grossCount").textContent =
+    list.length + " of " + S.films.length + " movies";
   document.getElementById("grossList").innerHTML = list.length ? '<table><thead><tr><th>Movie</th><th>Release</th><th>Owners</th><th class="num">Domestic ($M)</th><th></th></tr></thead><tbody>' +
     list.map(function(f){
       var owners = [];
@@ -1934,7 +2062,14 @@ function renderGross(){
       var src = g == null ? "" : (S.manual[f.id]
         ? '<span class="pill" title="You typed this. Refreshes leave it alone.">typed</span>'
         : (S.sync.at ? '<span class="pill" title="Pulled from The Numbers.">feed</span>' : ''));
-      return '<tr><td>' + filmAnchor(f) + '<br>' + catTag(f.cat) + '</td>' +
+      var chips = CATS.filter(function(c){ return c.id !== "WILD"; }).map(function(c){
+        var on = hasCat(f, c.id);
+        return '<button class="catchip ' + c.id + (on ? ' on' : '') + '" data-togglecat="' + f.id + '|' + c.id + '"' +
+          (isCommish() ? '' : ' disabled') + ' title="' + c.label + '">' + esc(c.label.split(" / ")[0]) + '</button>';
+      }).join("") +
+      '<button class="catchip WILD' + (f.any ? ' on' : '') + '" data-togglecat="' + f.id + '|ANY"' +
+        (isCommish() ? '' : ' disabled') + ' title="Eligible for every slot">Any</button>';
+      return '<tr><td>' + filmAnchor(f) + '<br><span class="catchips">' + chips + '</span></td>' +
         '<td class="badge">' + esc(f.date) + '</td>' +
         '<td class="badge">' + (owners.length ? esc(owners.join(", ")) : "undrafted") + '</td>' +
         '<td class="num" style="width:172px">' + src +
@@ -2027,7 +2162,7 @@ function exportCsv(){
         var p = rosterOf(lg,t.id).filter(function(x){ return x.slot === sr.id; })[0];
         var f = p ? (film(p.filmId) || {}) : {};
         rows.push([lg.name, t.name, sr.label + " " + sr.n, p ? (p.round || "") : "", p ? (p.overall || "") : "",
-          p ? p.via : "", f.title || "", f.studio || "", f.date || "", CAT_LABEL[f.cat] || "",
+          p ? p.via : "", f.title || "", f.studio || "", f.date || "", catsOf(f).map(function(c){ return CAT_LABEL[c]; }).join(" / "),
           (p && S.gross[p.filmId] != null) ? S.gross[p.filmId] : ""]);
       });
     });
@@ -2154,6 +2289,12 @@ document.body.addEventListener("click", function(e){
   if(d.sl){ ui.scoreL = d.sl; render(); return; }
   if(d.claim){ doClaim(d.claim); return; }
   if(d.rmfilm){ if(commishOnly("remove a movie from the pool")) return; removeFilm(d.rmfilm); return; }
+  if(d.togglecat){
+    if(commishOnly("change a category")) return;
+    var cp = d.togglecat.split("|");
+    toggleFilmCat(cp[0], cp[1]);
+    return;
+  }
   if(t.id === "trDo"){ doTrade(); return; }
   if(t.id === "trUndo"){ undoTrade(); return; }
   if(t.id === "nmAdd"){ addMovie(); return; }
@@ -2243,6 +2384,7 @@ document.body.addEventListener("input", function(e){
   }
   if(el.id === "netCode"){ return; }      /* read when Join is pressed */
   if(el.id === "netSeason"){ return; }
+  if(el.id === "grossSearch"){ ui.grossQ = el.value; renderGross(); return; }
   if(el.id === "syncUrl"){ S.sync.url = el.value; save(); return; }
   if(el.id === "syncYear"){ S.sync.year = el.value; save(); return; }
   if(el.id === "poolSearch"){ ui.poolQ = el.value; renderDraft(); return; }
@@ -2252,7 +2394,7 @@ document.body.addEventListener("input", function(e){
 document.body.addEventListener("change", function(e){
   var el = e.target;
   if(el.id === "poolCat"){ ui.poolCat = el.value; renderDraft(); return; }
-  if(el.id === "onlyRostered"){ renderGross(); return; }
+  if(el.id === "onlyRostered" || el.id === "onlyBlank"){ renderGross(); return; }
   if(el.dataset.winner){
     if(!isCommish()){ el.checked = !el.checked; flash("Only the commissioner can set winners."); return; }
     var wp = el.dataset.winner.split("|");
@@ -2306,6 +2448,11 @@ function normalizeState(){
   });
   S.manual = S.manual || {};
   S.games = S.games || [];
+  (S.films || []).forEach(function(f){
+    if(!f.cats || !f.cats.length) f.cats = f.cat ? [f.cat] : ["ACTION"];
+    if(f.any == null) f.any = false;
+    delete f.cat;
+  });
   S.sync = S.sync || {};
   if(!S.sync.url) S.sync.url = "/.netlify/functions/grosses";
   if(!S.sync.year) S.sync.year = "2027";
