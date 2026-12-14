@@ -120,6 +120,11 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   color:var(--cc);background:color-mix(in srgb, var(--cc) 14%, transparent)}
 .cat.ACTION{--cc:var(--cACTION)} .cat.ANIM{--cc:var(--cANIM)} .cat.COMEDY{--cc:var(--cCOMEDY)}
 .cat.DRAMA{--cc:var(--cDRAMA)} .cat.WILD{--cc:var(--cWILD)}
+.mvlink{color:var(--link);text-decoration:none;font-weight:600}
+.mvlink:hover{text-decoration:underline}
+.slotcell{font-family:"Roboto Condensed",Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--muted);white-space:nowrap;vertical-align:middle}
+.totalrow td{border-top:2px solid var(--line);font-weight:700}
 .money{color:var(--money);font-variant-numeric:tabular-nums;font-weight:700}
 .est{color:var(--muted);font-variant-numeric:tabular-nums}
 .badge{font-size:11.5px;color:var(--muted)}
@@ -261,6 +266,7 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;padding:16px 12px 3
 <section id="s-rosters">
   <div class="card">
     <h2>Rosters</h2>
+    <p class="note">Proj is the placeholder figure attached to each movie in the pool, not a real forecast. Actual is the US domestic gross once it is in. Movie titles open on Letterboxd.</p>
     <div class="row" id="rosterFilter" style="margin:10px 0"></div>
     <div id="rosters"></div>
   </div>
@@ -794,6 +800,17 @@ function esc(s){
   return String(s).replace(/[&<>"']/g, function(c){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
   });
+}
+/* Letterboxd rather than a studio page: it has a synopsis, a poster and reviews for
+   almost everything, including films a year out. */
+function filmLink(f){
+  if(!f || !f.title) return "";
+  return "https://letterboxd.com/search/films/" + encodeURIComponent(f.title) + "/";
+}
+function filmAnchor(f){
+  if(!f) return "";
+  return '<a class="mvlink" href="' + filmLink(f) + '" target="_blank" rel="noopener noreferrer">' +
+    esc(f.title) + '</a>';
 }
 function catTag(cat){ return '<span class="cat ' + cat + '">' + esc(CAT_LABEL[cat] || cat) + '</span>'; }
 var MONTHS = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
@@ -1397,7 +1414,7 @@ function renderDraft(){
     '<th>Movie</th><th>Release</th><th class="num">Sample</th><th></th></tr></thead><tbody>' +
     list.map(function(f){
       var ok = tid && myTurn && fits(lg, tid, f);
-      return '<tr><td><strong>' + esc(f.title) + '</strong><br>' + catTag(f.cat) + ' ' + onlyTag(f) +
+      return '<tr><td>' + filmAnchor(f) + '<br>' + catTag(f.cat) + ' ' + onlyTag(f) +
         '<br><span class="badge">' + esc(f.studio) + '</span></td>' +
         '<td class="badge">' + esc(f.date) + '</td>' +
         '<td class="num est">' + money(f.sample) + '</td>' +
@@ -1470,19 +1487,42 @@ function renderRosters(){
   document.getElementById("rosters").innerHTML = lg.teams.length ? lg.teams.map(function(t){
     var s = teamTotal(lg, t.id);
     var rs = rosterOf(lg, t.id);
+    var projTotal = 0, actTotal = 0;
     var rows = SLOT_ROWS.map(function(sr){
       var p = rs.filter(function(x){ return x.slot === sr.id; })[0];
-      if(!p) return '<tr><td style="width:160px">' + catTag(sr.cat) + '</td><td class="badge">open</td><td class="num">—</td></tr>';
+      if(!p){
+        return '<tr><td class="slotcell" style="width:150px">' + catTag(sr.cat) + '</td>' +
+          '<td class="badge">Empty</td><td class="num badge">—</td><td class="num badge">—</td></tr>';
+      }
       var f = film(p.filmId), g = S.gross[p.filmId];
-      return '<tr><td style="width:160px">' + catTag(sr.cat) + '</td>' +
-        '<td>' + esc(f ? f.title : "?") + ' <span class="badge">' + esc(f ? f.date : "") + '</span></td>' +
-        '<td class="num ' + (g != null && g !== "" ? 'money' : 'badge') + '">' + money(g) + '</td></tr>';
+      var proj = f ? Number(f.sample) || 0 : 0;
+      projTotal += proj;
+      if(g != null && g !== "") actTotal += Number(g);
+      var out = f && hasReleased(f);
+      return '<tr><td class="slotcell" style="width:150px">' + catTag(sr.cat) + '</td>' +
+        '<td>' + filmAnchor(f) +
+          '<br><span class="badge">' + esc(f ? f.studio : "") + ' &middot; ' + esc(f ? f.date : "") +
+          (p.via === "waiver" ? ' &middot; waiver' : (p.via === "trade" ? ' &middot; trade' : '')) +
+          '</span></td>' +
+        '<td class="num est">' + (proj ? money(proj) : "—") + '</td>' +
+        '<td class="num ' + (g != null && g !== "" ? 'money' : 'badge') + '">' +
+          (g != null && g !== "" ? money(g) : (out ? "awaiting" : "—")) + '</td></tr>';
     }).join("");
+    var bonusRow = s.bonus
+      ? '<tr><td class="slotcell">Games</td><td class="badge">side bets</td><td class="num badge">—</td>' +
+        '<td class="num money">' + (s.bonus > 0 ? "+" : "") + money(s.bonus) + '</td></tr>'
+      : "";
+    rows += bonusRow +
+      '<tr class="totalrow"><td class="slotcell">Total</td><td></td>' +
+      '<td class="num est">' + money(projTotal) + '</td>' +
+      '<td class="num money">' + money(s.total) + '</td></tr>';
     return '<div class="card" style="background:var(--panel)"><div class="row"><h3 style="font-size:17px">' + esc(t.name) + '</h3>' +
       '<span class="badge">' + rs.length + ' of ' + ROSTER_SIZE + ' filled</span>' +
       (s.bonus ? '<span class="badge">games ' + (s.bonus > 0 ? "+" : "") + money(s.bonus) + '</span>' : '') +
       '<span style="margin-left:auto" class="money">' + money(s.total) + '</span></div>' +
-      '<table style="margin-top:6px">' + rows + '</table></div>';
+      '<table style="margin-top:6px"><thead><tr><th>Slot</th><th>Movie</th>' +
+      '<th class="num" title="The pool\'s placeholder figure, not a real forecast">Proj</th>' +
+      '<th class="num">Actual</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }).join("") : '<p class="empty">No teams in this league yet. Add them on the Setup tab.</p>';
 }
 
@@ -1614,7 +1654,7 @@ function renderWaivers(){
   function wireRow(f){
     var out = hasReleased(f);
     var g = S.gross[f.id];
-    return '<tr><td><strong>' + esc(f.title) + '</strong><br>' + catTag(f.cat) + ' ' + onlyTag(f) + '</td>' +
+    return '<tr><td>' + filmAnchor(f) + '<br>' + catTag(f.cat) + ' ' + onlyTag(f) + '</td>' +
       '<td class="badge">' + esc(f.date) + '</td>' +
       '<td class="num ' + (g != null && g !== "" ? 'money' : 'est') + '">' +
         (g != null && g !== "" ? money(g) : money(f.sample)) + '</td>' +
@@ -1816,7 +1856,7 @@ function renderGross(){
       var src = g == null ? "" : (S.manual[f.id]
         ? '<span class="pill" title="You typed this. Refreshes leave it alone.">typed</span>'
         : (S.sync.at ? '<span class="pill" title="Pulled from The Numbers.">feed</span>' : ''));
-      return '<tr><td><strong>' + esc(f.title) + '</strong><br>' + catTag(f.cat) + '</td>' +
+      return '<tr><td>' + filmAnchor(f) + '<br>' + catTag(f.cat) + '</td>' +
         '<td class="badge">' + esc(f.date) + '</td>' +
         '<td class="badge">' + (owners.length ? esc(owners.join(", ")) : "undrafted") + '</td>' +
         '<td class="num" style="width:172px">' + src +
