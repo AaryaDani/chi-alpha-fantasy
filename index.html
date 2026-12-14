@@ -436,6 +436,19 @@ function catLabels(f){
   if(cs.length === 1) return cs[0];
   return cs.slice(0, -1).join(", ") + " or " + cs[cs.length - 1];
 }
+/* Editable category chips. The commissioner gets buttons; everyone else sees the same
+   chips as plain tags, so the pool reads identically either way. */
+function catChips(f){
+  if(!isCommish()) return catSummary(f);
+  var chips = CATS.filter(function(c){ return c.id !== "WILD"; }).map(function(c){
+    var on = hasCat(f, c.id);
+    return '<button class="catchip ' + c.id + (on ? ' on' : '') + '" data-togglecat="' + f.id + '|' + c.id + '"' +
+      ' title="' + c.label + '">' + esc(c.label.split(" / ")[0]) + '</button>';
+  }).join("");
+  return '<span class="catchips">' + chips +
+    '<button class="catchip WILD' + (f.any ? ' on' : '') + '" data-togglecat="' + f.id + '|ANY"' +
+    ' title="Eligible for every slot">Any</button></span>';
+}
 function grossTag(f){
   return reportsGross(f) ? "" : '<span class="pill nogross" title="Streaming release — no reported domestic gross">No box office</span>';
 }
@@ -1282,7 +1295,7 @@ function reslot(lg, tid){
   var map = assignSlots(picks.map(function(p){ return film(p.filmId); }));
   picks.forEach(function(p){ p.slot = map ? map[p.filmId] : null; });
 }
-function makePick(lg, tid, filmId){
+function makePick(lg, tid, filmId, intoCat){
   var f = film(filmId);
   if(!f) return "Movie not found.";
   if(takenIds(lg).indexOf(filmId) > -1) return "Already drafted in this league.";
@@ -1299,6 +1312,27 @@ function makePick(lg, tid, filmId){
   var round = Math.floor(lg.draft.at / lg.order.length) + 1;
   lg.picks.push({ teamId:tid, filmId:filmId, round:round, overall:lg.draft.at + 1, via:"draft" });
   reslot(lg, tid);
+  /* When a film could sit in more than one slot, honour the drafter's choice if the rest
+     of the roster can still be arranged around it. */
+  if(intoCat){
+    var mine = rosterOf(lg, tid);
+    var want = mine.filter(function(p){ return p.filmId === filmId; })[0];
+    if(want && slotCat(want.slot) !== intoCat){
+      var others = mine.filter(function(p){ return p.filmId !== filmId; });
+      var used = {};
+      REAL_CATS.concat(["WILD"]).forEach(function(c){ used[c] = 0; });
+      var free = CAP[intoCat] - others.filter(function(p){ return slotCat(p.slot) === intoCat; }).length;
+      if(free > 0){
+        var rest = assignSlots(others.map(function(p){ return film(p.filmId); }).concat([
+          { id:"__pin", cats:[intoCat], any:false }
+        ]));
+        if(rest){
+          others.forEach(function(p){ p.slot = rest[p.filmId]; });
+          want.slot = rest["__pin"];
+        }
+      }
+    }
+  }
   lg.draft.at++;
   if(lg.draft.at >= lg.draft.seq.length) lg.draft.done = true;
   Object.keys(lg.queue).forEach(function(k){
@@ -1579,13 +1613,12 @@ function renderDraft(){
     '<th>Movie</th><th>Release</th><th class="num">Sample</th><th></th></tr></thead><tbody>' +
     list.map(function(f){
       var ok = tid && myTurn && fits(lg, tid, f);
-      return '<tr><td>' + filmAnchor(f) + '<br>' + catSummary(f) + ' ' + onlyTag(f) + ' ' + grossTag(f) +
+      return '<tr><td>' + filmAnchor(f) + '<br>' + catChips(f) + ' ' + onlyTag(f) + ' ' + grossTag(f) +
         '<br><span class="badge">' + esc(f.studio) + '</span></td>' +
         '<td class="badge">' + esc(f.date) + '</td>' +
         '<td class="num est">' + money(f.sample) + '</td>' +
         '<td style="white-space:nowrap">' +
-        (tid ? '<button class="btn sm" data-pick="' + f.id + '"' + (ok ? '' : ' disabled title="' +
-          (myTurn ? 'No slot open for it, or the pool cannot spare it' : 'Not your turn') + '"') + '>Draft</button> ' : '') +
+        (tid ? draftButtons(lg, tid, f, ok, myTurn) : '') +
         (qlist.indexOf(f.id) > -1
           ? '<button class="btn ghost sm" data-dequeue="' + f.id + '" title="In your queue — click to remove">\u2713 Queued</button>'
           : '<button class="btn ghost sm" data-queue="' + f.id + '">+ Queue</button>') +
@@ -1614,6 +1647,24 @@ function renderDraft(){
     : '<p class="empty">No picks yet.</p>';
 
   document.getElementById("board").innerHTML = boardHtml(lg, tid);
+}
+/* One button when there is only one way to slot a film, otherwise one per open slot it
+   could take, so the drafter decides where it lands rather than the solver. */
+function draftButtons(lg, tid, f, ok, myTurn){
+  if(!ok){
+    return '<button class="btn sm" disabled title="' +
+      (myTurn ? 'No slot open for it, or the pool cannot spare it' : 'Not your turn') + '">Draft</button> ';
+  }
+  var opts = (f.any ? REAL_CATS.slice() : catsOf(f)).filter(function(c){
+    return dedicatedOpen(lg, tid, c) > 0;
+  });
+  var wildFree = CAP.WILD - rosterOf(lg, tid).filter(function(p){ return slotCat(p.slot) === "WILD"; }).length;
+  if(wildFree > 0) opts.push("WILD");
+  if(opts.length < 2) return '<button class="btn sm" data-pick="' + f.id + '">Draft</button> ';
+  return opts.map(function(c){
+    return '<button class="btn sm" data-forceslot="' + f.id + '|' + c + '" title="Draft into ' +
+      CAT_LABEL[c] + '">' + esc(c === "WILD" ? "Wild" : CAT_LABEL[c].split(" / ")[0]) + '</button>';
+  }).join(" ") + " ";
 }
 function openSlotsHtml(lg, tid){
   var rs = rosterOf(lg, tid);
@@ -2102,14 +2153,7 @@ function renderGross(){
       var src = g == null ? "" : (S.manual[f.id]
         ? '<span class="pill" title="You typed this. Refreshes leave it alone.">typed</span>'
         : (S.sync.at ? '<span class="pill" title="Pulled from The Numbers.">feed</span>' : ''));
-      var chips = CATS.filter(function(c){ return c.id !== "WILD"; }).map(function(c){
-        var on = hasCat(f, c.id);
-        return '<button class="catchip ' + c.id + (on ? ' on' : '') + '" data-togglecat="' + f.id + '|' + c.id + '"' +
-          (isCommish() ? '' : ' disabled') + ' title="' + c.label + '">' + esc(c.label.split(" / ")[0]) + '</button>';
-      }).join("") +
-      '<button class="catchip WILD' + (f.any ? ' on' : '') + '" data-togglecat="' + f.id + '|ANY"' +
-        (isCommish() ? '' : ' disabled') + ' title="Eligible for every slot">Any</button>';
-      return '<tr><td>' + filmAnchor(f) + '<br><span class="catchips">' + chips + '</span></td>' +
+      return '<tr><td>' + filmAnchor(f) + '<br>' + catChips(f) + ' ' + grossTag(f) + '</td>' +
         '<td class="badge">' + esc(f.date) + '</td>' +
         '<td class="badge">' + (owners.length ? esc(owners.join(", ")) : "undrafted") + '</td>' +
         '<td class="num" style="width:172px">' + src +
@@ -2333,6 +2377,18 @@ document.body.addEventListener("click", function(e){
     if(commishOnly("change a category")) return;
     var cp = d.togglecat.split("|");
     toggleFilmCat(cp[0], cp[1]);
+    return;
+  }
+  if(d.forceslot){
+    var fp = d.forceslot.split("|");
+    var flg = L(ui.draftL), ftid = onClock(flg);
+    if(!ftid){ flash("No draft running."); return; }
+    var fme = myTeamId(flg);
+    if(ui.me && fme !== ftid){ flash("Not your pick."); return; }
+    var ferr = makePick(flg, ftid, fp[0], fp[1]);
+    if(ferr) flash(ferr);
+    else flash(teamName(flg, ftid) + " drafted " + film(fp[0]).title + " into " + CAT_LABEL[fp[1]] + ".");
+    render();
     return;
   }
   if(t.id === "trDo"){ doTrade(); return; }
