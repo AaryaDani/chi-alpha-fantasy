@@ -181,6 +181,7 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;padding:16px 12px 3
   <button data-tab="trades">Trades</button>
   <button data-tab="waivers">Waiver wire</button>
   <button data-tab="box">Box office</button>
+  <button data-tab="games">Games</button>
   <button data-tab="scores">Scoreboard</button>
 </div></nav>
 
@@ -339,6 +340,20 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;padding:16px 12px 3
   </div>
 </section>
 
+<section id="s-games">
+  <div class="card">
+    <h2>New game</h2>
+    <p class="note">Side bets that pay out in box office dollars. Ask a question &mdash; how much Doomsday opens to, a Rotten Tomatoes score, who wins Best Picture &mdash; then award each team an amount once it settles. Awards count toward the standings. Negative amounts work as penalties.</p>
+    <div class="row">
+      <div style="flex:2;min-width:220px"><label class="f">Question</label><input type="text" id="gmName" placeholder="Guess the opening weekend for Doomsday"></div>
+      <div style="flex:1;min-width:170px"><label class="f">Note (optional)</label><input type="text" id="gmNote" placeholder="closest without going over"></div>
+      <div style="min-width:160px"><label class="f">League</label><select id="gmLeague"></select></div>
+      <div style="align-self:flex-end"><button class="btn" id="gmAdd">Add game</button></div>
+    </div>
+  </div>
+  <div id="gamesList"></div>
+</section>
+
 <section id="s-scores">
   <div class="card">
     <h2>Standings</h2>
@@ -495,6 +510,7 @@ function freshState(){
     ],
     trades: [],
     claims: [],
+    games: [],
     manual: {},
     sync: { url:"/.netlify/functions/grosses", year:"2027", chart:"released", auto:false, at:null, msg:"" }
   };
@@ -1175,18 +1191,30 @@ function removeTeam(lg, tid){
 }
 
 /* ---------- scoring ---------- */
+/* What the games have paid this team, in $M. */
+function bonusOf(lg, tid){
+  var n = 0;
+  S.games.forEach(function(g){
+    if(g.leagueId && g.leagueId !== "all" && g.leagueId !== lg.id) return;
+    var v = g.awards ? g.awards[tid] : null;
+    if(v != null && v !== "") n += Number(v) || 0;
+  });
+  return n;
+}
 function teamTotal(lg, tid){
-  var rs = rosterOf(lg, tid), total = 0, top = 0, counted = 0;
+  var rs = rosterOf(lg, tid), movies = 0, top = 0, counted = 0;
   rs.forEach(function(p){
     var g = S.gross[p.filmId];
-    if(g != null && g !== ""){ total += Number(g); counted++; if(Number(g) > top) top = Number(g); }
+    if(g != null && g !== ""){ movies += Number(g); counted++; if(Number(g) > top) top = Number(g); }
   });
-  return { total:total, top:top, counted:counted, size:rs.length };
+  var bonus = bonusOf(lg, tid);
+  /* Tiebreak stays on the biggest single movie, so a game payout can't win a tie. */
+  return { total: movies + bonus, movies: movies, bonus: bonus, top:top, counted:counted, size:rs.length };
 }
 function standings(lg){
   return lg.teams.map(function(t){
     var s = teamTotal(lg, t.id);
-    return { team:t, total:s.total, top:s.top, counted:s.counted, size:s.size };
+    return { team:t, total:s.total, movies:s.movies, bonus:s.bonus, top:s.top, counted:s.counted, size:s.size };
   }).sort(function(a,b){ return (b.total - a.total) || (b.top - a.top); });
 }
 
@@ -1215,7 +1243,7 @@ function go(tab){
 function render(){
   var snap = captureView();
   renderSetup(); renderDraft(); renderRosters(); renderTrades(); renderWaivers(); renderGross(); renderStandings();
-  renderSyncStatus(); renderNetStatus(); renderMePicker();
+  renderGames(); renderSyncStatus(); renderNetStatus(); renderMePicker();
   restoreView(snap);
   updateTitle();
 }
@@ -1445,6 +1473,7 @@ function renderRosters(){
     }).join("");
     return '<div class="card" style="background:var(--panel)"><div class="row"><h3 style="font-size:17px">' + esc(t.name) + '</h3>' +
       '<span class="badge">' + rs.length + ' of ' + ROSTER_SIZE + ' filled</span>' +
+      (s.bonus ? '<span class="badge">games ' + (s.bonus > 0 ? "+" : "") + money(s.bonus) + '</span>' : '') +
       '<span style="margin-left:auto" class="money">' + money(s.total) + '</span></div>' +
       '<table style="margin-top:6px">' + rows + '</table></div>';
   }).join("") : '<p class="empty">No teams in this league yet. Add them on the Setup tab.</p>';
@@ -1790,6 +1819,49 @@ function renderGross(){
     }).join("") + '</tbody></table>' : '<p class="empty" style="padding:12px">Nothing drafted yet. Uncheck the filter to see the whole pool.</p>';
 }
 
+/* games */
+function renderGames(){
+  var lsel = document.getElementById("gmLeague");
+  var lsig = S.leagues.map(function(l){ return l.id + ":" + l.name; }).join("|");
+  if(lsel.dataset.sig !== lsig){
+    var keep = lsel.value;
+    lsel.innerHTML = '<option value="all">Every league</option>' +
+      S.leagues.map(function(l){ return '<option value="' + l.id + '">' + esc(l.name) + '</option>'; }).join("");
+    lsel.dataset.sig = lsig;
+    if(keep) lsel.value = keep;
+  }
+  document.getElementById("gmAdd").disabled = !isCommish();
+
+  document.getElementById("gamesList").innerHTML = S.games.length
+    ? S.games.map(function(g){
+        var leagues = (!g.leagueId || g.leagueId === "all")
+          ? S.leagues
+          : S.leagues.filter(function(l){ return l.id === g.leagueId; });
+        var paid = 0;
+        var tables = leagues.map(function(lg){
+          var rows = lg.teams.map(function(t){
+            var v = g.awards && g.awards[t.id] != null ? g.awards[t.id] : "";
+            if(v !== "") paid += Number(v) || 0;
+            return '<tr><td>' + esc(t.name) + '</td>' +
+              '<td class="num" style="width:150px"><input type="number" step="0.1" ' +
+              'data-award="' + g.id + '|' + t.id + '" value="' + v + '" placeholder="0"' +
+              (isCommish() ? '' : ' disabled') + '></td></tr>';
+          }).join("");
+          return (leagues.length > 1 ? '<h3 style="font-size:14px;margin:10px 0 4px">' + esc(lg.name) + '</h3>' : '') +
+            '<table>' + rows + '</table>';
+        }).join("");
+        return '<div class="card"><h2>' + esc(g.name) + '</h2>' +
+          (g.note ? '<p class="note">' + esc(g.note) + '</p>' : '') +
+          '<div class="row" style="margin-top:10px;margin-bottom:4px">' +
+          '<span class="badge">Awards in $M' +
+          (g.leagueId && g.leagueId !== "all" ? ' &middot; ' + esc((L(g.leagueId) || {}).name || "") : ' &middot; every league') +
+          '</span><span style="margin-left:auto" class="money">' + money(paid) + ' awarded</span>' +
+          '<button class="btn x" data-rmgame="' + g.id + '" title="Delete this game"' + (isCommish() ? '' : ' disabled') + '>✕</button>' +
+          '</div>' + tables + '</div>';
+      }).join("")
+    : '<div class="card"><p class="empty">No games yet. Add one above and award the winners.</p></div>';
+}
+
 /* standings */
 function renderStandings(){
   var opts = [{id:"all",name:"Both leagues"}].concat(S.leagues.map(function(l){ return {id:l.id,name:l.name}; }));
@@ -1799,16 +1871,20 @@ function renderStandings(){
   var leagues = ui.scoreL === "all" ? S.leagues : [L(ui.scoreL)];
   document.getElementById("standings").innerHTML = leagues.map(function(lg){
     if(!lg.teams.length) return '<h3 style="font-size:16px;margin:12px 0 4px">' + esc(lg.name) + '</h3><p class="empty">No teams.</p>';
+    var anyBonus = lg.teams.some(function(t){ return bonusOf(lg, t.id) !== 0; });
     var rows = standings(lg).map(function(r,i){
       return '<tr><td style="width:30px;color:var(--muted)">' + (i+1) + '</td>' +
         '<td><strong>' + esc(r.team.name) + '</strong></td>' +
         '<td class="badge">' + r.counted + ' of ' + r.size + ' reported</td>' +
         '<td class="num badge">' + money(r.top) + '</td>' +
+        (anyBonus ? '<td class="num badge">' + money(r.movies) + '</td>' +
+                    '<td class="num badge">' + (r.bonus ? (r.bonus > 0 ? "+" : "") + money(r.bonus) : "—") + '</td>' : '') +
         '<td class="num money">' + money(r.total) + '</td></tr>';
     }).join("");
     return '<h3 style="font-size:16px;margin:12px 0 4px">' + esc(lg.name) + '</h3>' +
-      '<table><thead><tr><th></th><th>Team</th><th>Grosses in</th><th class="num">Top movie</th><th class="num">Total</th></tr></thead><tbody>' +
-      rows + '</tbody></table>';
+      '<table><thead><tr><th></th><th>Team</th><th>Grosses in</th><th class="num">Top movie</th>' +
+      (anyBonus ? '<th class="num">Movies</th><th class="num">Games</th>' : '') +
+      '<th class="num">Total</th></tr></thead><tbody>' + rows + '</tbody></table>';
   }).join("");
 }
 
@@ -1826,6 +1902,20 @@ function exportCsv(){
       });
     });
   });
+  if(S.games.length){
+    rows.push([]);
+    rows.push(["League","Team","Game","Note","Award ($M)"]);
+    S.leagues.forEach(function(lg){
+      S.games.forEach(function(g){
+        if(g.leagueId && g.leagueId !== "all" && g.leagueId !== lg.id) return;
+        lg.teams.forEach(function(t){
+          var v = g.awards ? g.awards[t.id] : null;
+          if(v == null || v === "") return;
+          rows.push([lg.name, t.name, g.name, g.note || "", v]);
+        });
+      });
+    });
+  }
   var csv = rows.map(function(r){
     return r.map(function(c){ return '"' + String(c).replace(/"/g,'""') + '"'; }).join(",");
   }).join("\n");
@@ -1941,6 +2031,30 @@ document.body.addEventListener("click", function(e){
   if(t.id === "trDo"){ doTrade(); return; }
   if(t.id === "trUndo"){ undoTrade(); return; }
   if(t.id === "nmAdd"){ addMovie(); return; }
+  if(t.id === "gmAdd"){
+    if(commishOnly("add a game")) return;
+    var gname = document.getElementById("gmName").value.trim();
+    if(!gname){ flash("Give the game a question."); return; }
+    S.games.push({
+      id: uid("g"), name: gname,
+      note: document.getElementById("gmNote").value.trim(),
+      leagueId: document.getElementById("gmLeague").value || "all",
+      awards: {}
+    });
+    document.getElementById("gmName").value = "";
+    document.getElementById("gmNote").value = "";
+    save(); render(); flash("Added \u201c" + gname + "\u201d.");
+    return;
+  }
+  if(d.rmgame){
+    if(commishOnly("delete a game")) return;
+    var dead = S.games.filter(function(g){ return g.id === d.rmgame; })[0];
+    if(!dead) return;
+    if(!confirm("Delete \u201c" + dead.name + "\u201d? Any awards it paid out come off the standings.")) return;
+    S.games = S.games.filter(function(g){ return g.id !== d.rmgame; });
+    save(); render(); flash("Game deleted.");
+    return;
+  }
   if(t.id === "exportCsv"){ exportCsv(); return; }
   if(t.id === "loadSample"){
     S.films.forEach(function(f){ if(f.sample){ S.gross[f.id] = f.sample; delete S.manual[f.id]; } });
@@ -1983,6 +2097,17 @@ document.body.addEventListener("input", function(e){
     var lg = L(parts[0]);
     var tm = lg.teams.filter(function(x){ return x.id === parts[1]; })[0];
     if(tm){ tm.name = el.value; save(); renderDraft(); renderRosters(); renderStandings(); }
+    return;
+  }
+  if(el.dataset.award){
+    var ap = el.dataset.award.split("|");
+    var gm = S.games.filter(function(g){ return g.id === ap[0]; })[0];
+    if(gm){
+      gm.awards = gm.awards || {};
+      if(el.value === "") delete gm.awards[ap[1]];
+      else gm.awards[ap[1]] = parseFloat(el.value) || 0;
+      save(); renderStandings(); renderRosters();
+    }
     return;
   }
   if(el.dataset.gross){
@@ -2043,6 +2168,7 @@ function normalizeState(){
     lg.teams.forEach(function(t){ reslot(lg, t.id); });
   });
   S.manual = S.manual || {};
+  S.games = S.games || [];
   S.sync = S.sync || {};
   if(!S.sync.url) S.sync.url = "/.netlify/functions/grosses";
   if(!S.sync.year) S.sync.year = "2027";
