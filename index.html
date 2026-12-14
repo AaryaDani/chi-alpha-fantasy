@@ -120,6 +120,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   color:var(--cc);background:color-mix(in srgb, var(--cc) 14%, transparent)}
 .cat.ACTION{--cc:var(--cACTION)} .cat.ANIM{--cc:var(--cANIM)} .cat.COMEDY{--cc:var(--cCOMEDY)}
 .cat.DRAMA{--cc:var(--cDRAMA)} .cat.WILD{--cc:var(--cWILD)}
+.pill.nogross{color:var(--marquee);border-color:var(--marquee)}
 .catchips{display:inline-flex;flex-wrap:wrap;gap:3px;margin-top:3px}
 .catchip{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;
   border-radius:4px;border:1px dashed var(--line);background:none;color:var(--muted)}
@@ -247,6 +248,7 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;padding:16px 12px 3
           <input type="text" id="poolSearch" placeholder="Search title or studio" style="flex:1;min-width:150px">
           <select id="poolCat" style="width:auto"></select>
         </div>
+        <p class="note" id="poolNote" style="margin:0 0 6px"></p>
         <div class="pool" id="pool"></div>
       </div>
     </div>
@@ -322,6 +324,10 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;padding:16px 12px 3
       <div style="flex:1;min-width:110px"><label class="f">Release date</label><input type="text" id="nmDate" placeholder="Aug 13"></div>
       <div style="min-width:160px"><label class="f">Category</label><select id="nmCat"></select></div>
       <div style="min-width:160px"><label class="f">Leagues</label><select id="nmLeague"></select></div>
+      <div style="min-width:180px"><label class="f">Box office</label><select id="nmGross">
+        <option value="yes">Reports a domestic gross</option>
+        <option value="no">Streaming &mdash; none reported</option>
+      </select></div>
       <div style="align-self:flex-end"><button class="btn" id="nmAdd">Add movie</button></div>
     </div>
   </div>
@@ -430,6 +436,9 @@ function catLabels(f){
   if(cs.length === 1) return cs[0];
   return cs.slice(0, -1).join(", ") + " or " + cs[cs.length - 1];
 }
+function grossTag(f){
+  return reportsGross(f) ? "" : '<span class="pill nogross" title="Streaming release — no reported domestic gross">No box office</span>';
+}
 function catSummary(f){
   if(f && f.any) return '<span class="cat WILD">Any category</span>';
   return catsOf(f).map(function(c){ return catTag(c); }).join(" ");
@@ -441,7 +450,8 @@ function catSummary(f){
    Oscar-qualifying runs and special engagements are left out.
    Dated 2027 theatrical titles from the league's IMDb list that the schedule does not
    carry are folded in too; that list also held TV series, films already out and 2028
-   releases, which are not here.
+   releases, which are not here. Netflix titles are left out as well: they play in cinemas
+   but no domestic gross is ever reported, so they cannot be scored.
    Categories are assigned here, not taken from The Numbers, whose schedule page has no
    genre column. The number is an invented placeholder gross in $M. */
 var SLATE = [
@@ -479,7 +489,6 @@ var SLATE = [
   ["Remain","Warner Bros.","Feb 5","DRAMA",50],
   ["The Wandering Earth 3: Part One","CMC Pictures","Feb 6","ACTION",25],
   ["In a Violent Nature 2","IFC","Feb 12","COMEDY",15],
-  ["Narnia: The Magician's Nephew","Netflix","Feb 12","ACTION",60],
   ["Wife & Dog","Black Bear","Feb 12","DRAMA",10],
   ["Wishful Thinking","Sony Pictures Classics","Feb 12","COMEDY",12],
   ["Babies","Vertical","Feb 19","COMEDY",10],
@@ -589,7 +598,6 @@ var SLATE = [
   ["Untitled Warner Bros. Comedy Event Film","Warner Bros.","Oct 22","COMEDY",50],
 
   /* Nov */
-  ["Charlie vs. the Chocolate Factory","Netflix","Nov 5","ANIM",45],
   ["Naughty","Universal","Nov 5","COMEDY",60],
   ["Untitled Disney Film (November)","Walt Disney","Nov 5","ACTION",90],
   ["Treasure Island","Sony","Nov 11","ACTION",95],
@@ -951,6 +959,17 @@ function hasReleased(f, now){
   today.setHours(0,0,0,0);
   return d.getTime() <= today.getTime();
 }
+/* Netflix and the other streamers put films in cinemas without reporting box office, so
+   there is no domestic gross to score. A pick like that could never earn a cent, which
+   makes it a dead roster slot rather than a gamble. */
+var NO_GROSS = ["netflix","apple","hulu","disney+","max","hbo max","peacock","paramount+","prime video"];
+function reportsGross(f){
+  if(!f) return true;
+  if(f.noGross === true) return false;
+  if(f.noGross === false) return true;
+  var d = String(f.studio || "").toLowerCase();
+  return !NO_GROSS.some(function(n){ return d.indexOf(n) > -1; });
+}
 function openInLeague(f, leagueId){ return !f.only || f.only === leagueId; }
 function onlyTag(f){
   if(!f.only) return "";
@@ -1196,6 +1215,8 @@ function onClock(lg){
   return lg.draft.seq[lg.draft.at] || null;
 }
 function fits(lg, tid, f){
+  if(!reportsGross(f)) return false;
+  if(hasReleased(f)) return false;
   var roster = rosterOf(lg, tid).map(function(p){ return film(p.filmId); });
   if(roster.length + 1 > ROSTER_SIZE) return false;
   if(!assignSlots(roster.concat([f]))) return false;
@@ -1266,6 +1287,10 @@ function makePick(lg, tid, filmId){
   if(!f) return "Movie not found.";
   if(takenIds(lg).indexOf(filmId) > -1) return "Already drafted in this league.";
   if(!openInLeague(f, lg.id)) return "Not available in " + lg.name + ".";
+  if(!reportsGross(f))
+    return f.title + " is a " + f.studio + " release, and streamers don't report a domestic gross, so it could never score.";
+  if(hasReleased(f))
+    return f.title + " has already opened, so it can't be drafted.";
   if(!assignSlots(rosterOf(lg,tid).map(function(p){ return film(p.filmId); }).concat([f])))
     return teamName(lg,tid) + " has no " + catLabels(f) + " or Wild Card slot left.";
   if(strands(lg, tid, f))
@@ -1534,17 +1559,27 @@ function renderDraft(){
     : "nobody";
 
   var q = ui.poolQ.toLowerCase();
-  var list = availableFilms(lg).filter(function(f){
+  var pool0 = availableFilms(lg);
+  /* Films that have opened, or that will never report a gross, cannot be drafted. Leave
+     them out rather than listing rows whose Draft button can only ever be disabled. */
+  var hiddenOut = pool0.filter(function(f){ return hasReleased(f); }).length;
+  var hiddenNo = pool0.filter(function(f){ return !hasReleased(f) && !reportsGross(f); }).length;
+  var list = pool0.filter(function(f){
+    if(hasReleased(f) || !reportsGross(f)) return false;
     if(ui.poolCat && !hasCat(f, ui.poolCat)) return false;
     if(!q) return true;
     return (f.title + " " + f.studio).toLowerCase().indexOf(q) > -1;
   }).sort(function(a,b){ return b.sample - a.sample; });
+  document.getElementById("poolNote").textContent =
+    list.length + " draftable" +
+    (hiddenOut ? " \u00b7 " + hiddenOut + " already open" : "") +
+    (hiddenNo ? " \u00b7 " + hiddenNo + " with no reported box office" : "");
 
   document.getElementById("pool").innerHTML = list.length ? '<table><thead><tr>' +
     '<th>Movie</th><th>Release</th><th class="num">Sample</th><th></th></tr></thead><tbody>' +
     list.map(function(f){
       var ok = tid && myTurn && fits(lg, tid, f);
-      return '<tr><td>' + filmAnchor(f) + '<br>' + catSummary(f) + ' ' + onlyTag(f) +
+      return '<tr><td>' + filmAnchor(f) + '<br>' + catSummary(f) + ' ' + onlyTag(f) + ' ' + grossTag(f) +
         '<br><span class="badge">' + esc(f.studio) + '</span></td>' +
         '<td class="badge">' + esc(f.date) + '</td>' +
         '<td class="num est">' + money(f.sample) + '</td>' +
@@ -1784,7 +1819,7 @@ function renderWaivers(){
   function wireRow(f){
     var out = hasReleased(f);
     var g = S.gross[f.id];
-    return '<tr><td>' + filmAnchor(f) + '<br>' + catSummary(f) + ' ' + onlyTag(f) + '</td>' +
+    return '<tr><td>' + filmAnchor(f) + '<br>' + catSummary(f) + ' ' + onlyTag(f) + ' ' + grossTag(f) + '</td>' +
       '<td class="badge">' + esc(f.date) + '</td>' +
       '<td class="num ' + (g != null && g !== "" ? 'money' : 'est') + '">' +
         (g != null && g !== "" ? money(g) : money(f.sample)) + '</td>' +
@@ -1839,6 +1874,10 @@ function doClaim(filmId){
   if(!tid || !f){ flash("Pick a team first."); return; }
   if(hasReleased(f)){
     flash(f.title + " has already opened, so it can't be claimed. The wire is for unreleased movies only.");
+    return;
+  }
+  if(!reportsGross(f)){
+    flash(f.title + " is a " + f.studio + " release and never reports a domestic gross, so it can't score.");
     return;
   }
   if(!openInLeague(f, lg.id)){ flash(f.title + " is not available in " + lg.name + "."); return; }
@@ -1987,6 +2026,7 @@ function addMovie(){
     date: document.getElementById("nmDate").value.trim() || "TBD",
     cats: [document.getElementById("nmCat").value],
     any: false,
+    noGross: document.getElementById("nmGross").value === "no",
     only: document.getElementById("nmLeague").value || null,
     sample: 0
   });
