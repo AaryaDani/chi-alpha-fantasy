@@ -167,6 +167,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .q{display:flex;align-items:center;gap:8px;padding:5px 8px;border-bottom:1px solid var(--hair);font-size:12.5px}
 .lgcard{border:1px solid var(--line);border-top:3px solid var(--lc);border-radius:2px;padding:10px}
 .lgcard table{margin-top:4px}
+.moves{display:inline-flex;flex-wrap:wrap;gap:3px;margin-left:6px;vertical-align:middle}
 .winners{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .winner{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border:1px solid var(--line);
   border-radius:2px;font-size:13px;cursor:pointer;background:var(--stage)}
@@ -279,7 +280,7 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;padding:16px 12px 3
 <section id="s-rosters">
   <div class="card">
     <h2>Rosters</h2>
-    <p class="note">Proj is the placeholder figure attached to each movie in the pool, not a real forecast. Actual is the US domestic gross once it is in. Movie titles open on Letterboxd.</p>
+    <p class="note">Proj is the placeholder figure attached to each movie in the pool, not a real forecast. Actual is the US domestic gross once it is in. Movie titles open on Letterboxd. Use the small arrows in the Slot column to move a movie to another slot it qualifies for &mdash; your own roster, or any roster if you are a commissioner.</p>
     <div class="row" id="rosterFilter" style="margin:10px 0"></div>
     <div id="rosters"></div>
   </div>
@@ -469,137 +470,139 @@ function catSummary(f){
    never report a domestic gross; films that already opened in 2026 even where the US date
    falls in 2027; and studio slots with no announced title.
    Categories are assigned here, not taken from The Numbers, whose schedule page has no
-   genre column. The number is an invented placeholder gross in $M. */
+   genre column. Most films carry two, separated by a pipe, because the call is genuinely
+   arguable; any of them can be re-tagged on the Box office tab.
+   The number is an invented placeholder gross in $M. */
 var SLATE = [
 
   /* Jan */
-  ["Pendulum","Vertical","Jan 1","DRAMA",10],
-  ["The Beekeeper 2","Amazon MGM","Jan 15","ACTION",70],
-  ["Children of Blood and Bone","Paramount","Jan 15","ACTION",60],
-  ["Fing!","Angel Studios","Jan 15","COMEDY",12],
+  ["Pendulum","Vertical","Jan 1","DRAMA|COMEDY",10],
+  ["The Beekeeper 2","Amazon MGM","Jan 15","ACTION|COMEDY",70],
+  ["Children of Blood and Bone","Paramount","Jan 15","ACTION|DRAMA",60],
+  ["Fing!","Angel Studios","Jan 15","COMEDY|ANIM",12],
   ["Painter","Independent","Jan 15","DRAMA",12],
-  ["Occupant","Independent","Jan 15","COMEDY",10],
-  ["Air Bud Returns","Cineverse","Jan 22","COMEDY",20],
-  ["Animal Friends","Warner Bros.","Jan 22","COMEDY",90],
-  ["Lords of War","Vertical","Jan 22","DRAMA",15],
-  ["Karoshi","Lionsgate","Jan 29","COMEDY",35],
-  ["Maserati: The Brothers","Magenta Light","Jan 29","DRAMA",10],
-  ["The Rescue","Paramount","Jan 29","ACTION",45],
-  ["Slayground","A24","Jan 29","ACTION",25],
+  ["Occupant","Independent","Jan 15","COMEDY|DRAMA",10],
+  ["Air Bud Returns","Cineverse","Jan 22","COMEDY|ANIM",20],
+  ["Animal Friends","Warner Bros.","Jan 22","COMEDY|ANIM",90],
+  ["Lords of War","Vertical","Jan 22","DRAMA|ACTION",15],
+  ["Karoshi","Lionsgate","Jan 29","COMEDY|DRAMA",35],
+  ["Maserati: The Brothers","Magenta Light","Jan 29","DRAMA|ACTION",10],
+  ["The Rescue","Paramount","Jan 29","ACTION|DRAMA",45],
+  ["Slayground","A24","Jan 29","ACTION|DRAMA",25],
 
   /* Feb */
-  ["What Happened to Doris?","Independent","Feb 4","COMEDY",8],
-  ["The Comeback King","Universal","Feb 5","COMEDY",70],
-  ["Ice Age: Boiling Point","20th Century","Feb 5","ANIM",140],
-  ["Lice","Magenta Light","Feb 5","COMEDY",10],
-  ["The Wandering Earth 3: Part One","CMC Pictures","Feb 6","ACTION",25],
+  ["What Happened to Doris?","Independent","Feb 4","COMEDY|DRAMA",8],
+  ["The Comeback King","Universal","Feb 5","COMEDY|DRAMA",70],
+  ["Ice Age: Boiling Point","20th Century","Feb 5","ANIM|COMEDY",140],
+  ["Lice","Magenta Light","Feb 5","COMEDY|DRAMA",10],
+  ["The Wandering Earth 3: Part One","CMC Pictures","Feb 6","ACTION|DRAMA",25],
   ["Wife & Dog","Black Bear","Feb 12","DRAMA",10],
-  ["Babies","Vertical","Feb 19","COMEDY",10],
+  ["Babies","Vertical","Feb 19","COMEDY|DRAMA",10],
   ["CoComelon: The Movie","Universal","Feb 19","ANIM",55],
-  ["Fight for '84","Independent","Feb 19","DRAMA",30],
-  ["K-Pop: The Debut","Paramount","Feb 26","DRAMA",40],
-  ["Live Like That","Sony","Feb 26","DRAMA",15],
-  ["The Revenge of La Llorona","Warner Bros.","Feb 26","COMEDY",45],
+  ["Fight for '84","Independent","Feb 19","DRAMA|ACTION",30],
+  ["K-Pop: The Debut","Paramount","Feb 26","DRAMA|COMEDY",40],
+  ["Live Like That","Sony","Feb 26","DRAMA|COMEDY",15],
+  ["The Revenge of La Llorona","Warner Bros.","Feb 26","COMEDY|DRAMA",45],
 
   /* Mar */
-  ["Gatto","Walt Disney","Mar 5","ANIM",200],
-  ["The Thomas Crown Affair","Amazon MGM","Mar 5","ACTION",70],
-  ["Wind of Change","Roadside Attractions","Mar 5","DRAMA",12],
-  ["Invertigo","Independent","Mar 5","COMEDY",15],
-  ["The Chosen Crucifixion","Amazon MGM","Mar 12","DRAMA",50],
-  ["The Exorcist: Martyrs","Universal","Mar 12","COMEDY",80],
-  ["The Nightingale","Sony","Mar 19","DRAMA",60],
-  ["Sonic the Hedgehog 4","Paramount","Mar 19","ACTION",180],
-  ["Wolf Cre3k","Cineverse","Mar 19","COMEDY",12],
-  ["The Riders","Independent","Mar 25","DRAMA",40],
-  ["The Apothecary Diaries: The Late Lady's Treasure","Sony","Mar 26","ANIM",20],
-  ["Day Drinker","Lionsgate","Mar 26","ACTION",55],
+  ["Gatto","Walt Disney","Mar 5","ANIM|COMEDY",200],
+  ["The Thomas Crown Affair","Amazon MGM","Mar 5","ACTION|DRAMA",70],
+  ["Wind of Change","Roadside Attractions","Mar 5","DRAMA|COMEDY",12],
+  ["Invertigo","Independent","Mar 5","COMEDY|DRAMA",15],
+  ["The Chosen Crucifixion","Amazon MGM","Mar 12","DRAMA|ACTION",50],
+  ["The Exorcist: Martyrs","Universal","Mar 12","COMEDY|DRAMA",80],
+  ["The Nightingale","Sony","Mar 19","DRAMA|ACTION",60],
+  ["Sonic the Hedgehog 4","Paramount","Mar 19","ACTION|COMEDY",180],
+  ["Wolf Cre3k","Cineverse","Mar 19","COMEDY|ACTION",12],
+  ["The Riders","Independent","Mar 25","DRAMA|ACTION",40],
+  ["The Apothecary Diaries: The Late Lady's Treasure","Sony","Mar 26","ANIM|DRAMA",20],
+  ["Day Drinker","Lionsgate","Mar 26","ACTION|COMEDY",55],
   ["Godzilla x Kong: Supernova","Warner Bros.","Mar 26","ACTION",190],
 
   /* Apr */
-  ["The Surgeon","Sony","Apr 2","DRAMA",40],
-  ["Romy and Michele Sequel","Independent","Apr 8","COMEDY",30],
-  ["Boys for Life","Paramount","Apr 9","COMEDY",55],
-  ["Panic Carefully","Warner Bros.","Apr 9","ACTION",50],
-  ["Grown Ups 3","Independent","Apr 9","COMEDY",70],
-  ["Cliffhanger","Vertical","Apr 16","ACTION",30],
+  ["The Surgeon","Sony","Apr 2","DRAMA|COMEDY",40],
+  ["Romy and Michele Sequel","Independent","Apr 8","COMEDY|DRAMA",30],
+  ["Boys for Life","Paramount","Apr 9","COMEDY|DRAMA",55],
+  ["Panic Carefully","Warner Bros.","Apr 9","ACTION|COMEDY",50],
+  ["Grown Ups 3","Independent","Apr 9","COMEDY|DRAMA",70],
+  ["Cliffhanger","Vertical","Apr 16","ACTION|DRAMA",30],
   ["Not Alone","Universal","Apr 16","ANIM",90],
-  ["A Place in Hell","Neon","Apr 23","DRAMA",25],
-  ["Spaceballs: The New One","Amazon MGM","Apr 23","COMEDY",65],
-  ["The Legend of Zelda","Sony","Apr 30","ACTION",265],
-  ["One Second After","Roadside Attractions","Apr 30","DRAMA",15],
-  ["Orphan 3","Independent","Apr 30","COMEDY",30],
+  ["A Place in Hell","Neon","Apr 23","DRAMA|COMEDY",25],
+  ["Spaceballs: The New One","Amazon MGM","Apr 23","COMEDY|ACTION",65],
+  ["The Legend of Zelda","Sony","Apr 30","ACTION|ANIM",265],
+  ["One Second After","Roadside Attractions","Apr 30","DRAMA|ACTION",15],
+  ["Orphan 3","Independent","Apr 30","COMEDY|DRAMA",30],
 
   /* May */
-  ["The Resurrection of the Christ: Part One","Lionsgate","May 6","DRAMA",120],
-  ["Anything But Ghosts","Focus Features","May 7","COMEDY",25],
-  ["Beach Read","20th Century","May 7","COMEDY",45],
-  ["Visitation","Independent","May 7","COMEDY",20],
-  ["F.A.S.T.","Warner Bros.","May 14","ACTION",95],
-  ["Bad Fairies","Warner Bros.","May 21","ANIM",85],
-  ["The Catch","Universal","May 21","COMEDY",50],
-  ["Recluse","Vertical","May 21","COMEDY",12],
+  ["The Resurrection of the Christ: Part One","Lionsgate","May 6","DRAMA|ACTION",120],
+  ["Anything But Ghosts","Focus Features","May 7","COMEDY|DRAMA",25],
+  ["Beach Read","20th Century","May 7","COMEDY|DRAMA",45],
+  ["Visitation","Independent","May 7","COMEDY|DRAMA",20],
+  ["F.A.S.T.","Warner Bros.","May 14","ACTION|COMEDY",95],
+  ["Bad Fairies","Warner Bros.","May 21","ANIM|COMEDY",85],
+  ["The Catch","Universal","May 21","COMEDY|DRAMA",50],
+  ["Recluse","Vertical","May 21","COMEDY|DRAMA",12],
   ["Star Wars: Starfighter","Walt Disney","May 28","ACTION",400],
 
   /* Jun */
-  ["John Rambo","Lionsgate","Jun 4","ACTION",55],
-  ["Skeletons","Sony","Jun 4","COMEDY",45],
-  ["Zac Power","Viva Pictures","Jun 4","ANIM",15],
-  ["How to Train Your Dragon 2","Universal","Jun 11","ACTION",270],
-  ["Possession","Paramount","Jun 11","COMEDY",50],
-  ["Spider-Man: Beyond the Spider-Verse","Sony","Jun 18","ANIM",290],
-  ["The Hole","Amazon MGM","Jun 25","DRAMA",20],
-  ["Oceans Eleven Prequel","Warner Bros.","Jun 25","ACTION",85],
-  ["Shrek 5","Universal","Jun 30","ANIM",350],
-  ["The Summer I Turned Pretty: The Movie","Amazon MGM","Jun 30","DRAMA",45],
+  ["John Rambo","Lionsgate","Jun 4","ACTION|DRAMA",55],
+  ["Skeletons","Sony","Jun 4","COMEDY|DRAMA",45],
+  ["Zac Power","Viva Pictures","Jun 4","ANIM|ACTION",15],
+  ["How to Train Your Dragon 2","Universal","Jun 11","ACTION|ANIM",270],
+  ["Possession","Paramount","Jun 11","COMEDY|DRAMA",50],
+  ["Spider-Man: Beyond the Spider-Verse","Sony","Jun 18","ANIM|ACTION",290],
+  ["The Hole","Amazon MGM","Jun 25","DRAMA|COMEDY",20],
+  ["Oceans Eleven Prequel","Warner Bros.","Jun 25","ACTION|COMEDY",85],
+  ["Shrek 5","Universal","Jun 30","ANIM|COMEDY",350],
+  ["The Summer I Turned Pretty: The Movie","Amazon MGM","Jun 30","DRAMA|COMEDY",45],
 
   /* Jul */
   ["Man of Tomorrow","Warner Bros.","Jul 9","ACTION",330],
-  ["Crawl 2","Paramount","Jul 16","COMEDY",35],
-  ["Fake Skating","Sony","Jul 16","COMEDY",25],
-  ["A Minecraft Movie Squared","Warner Bros.","Jul 23","ACTION",300],
-  ["The Comebacker","Sony","Jul 30","DRAMA",45],
-  ["A Quiet Place Part III","Paramount","Jul 30","COMEDY",125],
+  ["Crawl 2","Paramount","Jul 16","COMEDY|ACTION",35],
+  ["Fake Skating","Sony","Jul 16","COMEDY|DRAMA",25],
+  ["A Minecraft Movie Squared","Warner Bros.","Jul 23","ACTION|COMEDY",300],
+  ["The Comebacker","Sony","Jul 30","DRAMA|COMEDY",45],
+  ["A Quiet Place Part III","Paramount","Jul 30","COMEDY|ACTION",125],
 
   /* Aug */
-  ["The Bluey Movie","Walt Disney","Aug 6","ANIM",175],
-  ["Jason Statham Stole My Bike","Black Bear","Aug 6","COMEDY",15],
-  ["SNOOP","Universal","Aug 6","DRAMA",40],
-  ["Jason","Cineverse","Aug 13","COMEDY",20],
-  ["Shiver","Warner Bros.","Aug 13","COMEDY",35],
-  ["Teenage Mutant Ninja Turtles 2","Paramount","Aug 13","ANIM",110],
-  ["Get Lite","Paramount","Aug 20","DRAMA",30],
-  ["Narcs","Sony","Aug 20","ACTION",35],
-  ["Molepeople","Paramount","Aug 27","COMEDY",25],
+  ["The Bluey Movie","Walt Disney","Aug 6","ANIM|COMEDY",175],
+  ["Jason Statham Stole My Bike","Black Bear","Aug 6","COMEDY|ACTION",15],
+  ["SNOOP","Universal","Aug 6","DRAMA|COMEDY",40],
+  ["Jason","Cineverse","Aug 13","COMEDY|ACTION",20],
+  ["Shiver","Warner Bros.","Aug 13","COMEDY|DRAMA",35],
+  ["Teenage Mutant Ninja Turtles 2","Paramount","Aug 13","ANIM|ACTION",110],
+  ["Get Lite","Paramount","Aug 20","DRAMA|COMEDY",30],
+  ["Narcs","Sony","Aug 20","ACTION|DRAMA",35],
+  ["Molepeople","Paramount","Aug 27","COMEDY|ACTION",25],
 
   /* Sep */
-  ["The New Simpsons Movie","20th Century","Sep 3","ANIM",160],
-  ["The Conjuring: First Communion","Warner Bros.","Sep 10","COMEDY",110],
+  ["The New Simpsons Movie","20th Century","Sep 3","ANIM|COMEDY",160],
+  ["The Conjuring: First Communion","Warner Bros.","Sep 10","COMEDY|DRAMA",110],
 
   /* Oct */
-  ["The Great Beyond","Warner Bros.","Oct 1","DRAMA",60],
-  ["The Haunting of Hotel Transylvania","Sony","Oct 8","ANIM",70],
-  ["Sleepover","Universal","Oct 8","COMEDY",45],
-  ["The Mummy: Book of the Dead","Universal","Oct 15","COMEDY",70],
-  ["On the Edge","Viva Pictures","Oct 22","ANIM",10],
-  ["Paranormal Activity 8","Paramount","Oct 22","COMEDY",40],
+  ["The Great Beyond","Warner Bros.","Oct 1","DRAMA|COMEDY",60],
+  ["The Haunting of Hotel Transylvania","Sony","Oct 8","ANIM|COMEDY",70],
+  ["Sleepover","Universal","Oct 8","COMEDY|DRAMA",45],
+  ["The Mummy: Book of the Dead","Universal","Oct 15","COMEDY|ACTION",70],
+  ["On the Edge","Viva Pictures","Oct 22","ANIM|COMEDY",10],
+  ["Paranormal Activity 8","Paramount","Oct 22","COMEDY|DRAMA",40],
 
   /* Nov */
-  ["Naughty","Universal","Nov 5","COMEDY",60],
-  ["Treasure Island","Sony","Nov 11","ACTION",95],
-  ["Margie Clause","Warner Bros.","Nov 12","COMEDY",55],
-  ["Seasons","Amazon MGM","Nov 12","DRAMA",25],
-  ["Tomorrow, and Tomorrow, and Tomorrow","Paramount","Nov 12","DRAMA",35],
-  ["The Families Stone","Searchlight","Nov 19","COMEDY",35],
-  ["Frozen III","Walt Disney","Nov 24","ANIM",480],
+  ["Naughty","Universal","Nov 5","COMEDY|DRAMA",60],
+  ["Treasure Island","Sony","Nov 11","ACTION|DRAMA",95],
+  ["Margie Clause","Warner Bros.","Nov 12","COMEDY|ANIM",55],
+  ["Seasons","Amazon MGM","Nov 12","DRAMA|COMEDY",25],
+  ["Tomorrow, and Tomorrow, and Tomorrow","Paramount","Nov 12","DRAMA|COMEDY",35],
+  ["The Families Stone","Searchlight","Nov 19","COMEDY|DRAMA",35],
+  ["Frozen III","Walt Disney","Nov 24","ANIM|DRAMA",480],
 
   /* Dec */
-  ["24 Jump Street","Sony","Dec 10","COMEDY",90],
+  ["24 Jump Street","Sony","Dec 10","COMEDY|ACTION",90],
   ["Avengers: Secret Wars","Walt Disney","Dec 17","ACTION",620],
-  ["The Housemaid's Secret","Lionsgate","Dec 17","DRAMA",55],
-  ["Lord of the Rings: The Hunt for Gollum","Warner Bros.","Dec 17","ACTION",285],
-  ["Buds","Sony","Dec 22","ANIM",80],
-  ["Lizard Music","Amazon MGM","Dec 25","ANIM",20]
+  ["The Housemaid's Secret","Lionsgate","Dec 17","DRAMA|COMEDY",55],
+  ["Lord of the Rings: The Hunt for Gollum","Warner Bros.","Dec 17","ACTION|DRAMA",285],
+  ["Buds","Sony","Dec 22","ANIM|COMEDY",80],
+  ["Lizard Music","Amazon MGM","Dec 25","ANIM|COMEDY",20]
 ];
 
 var ROSTER_L1 = ["AJ","Cecily","Daniel","Katie","Micah","Tizzle","Andrew"];
@@ -616,7 +619,8 @@ function uid(p){ return p + "_" + Math.random().toString(36).slice(2,8); }
 
 function freshState(){
   var films = SLATE.map(function(r,i){
-    return { id:"f"+i, title:r[0], studio:r[1], date:r[2], cats:[r[3]], any:false, sample:r[4], only:null };
+    return { id:"f"+i, title:r[0], studio:r[1], date:r[2],
+             cats:String(r[3]).split("|"), any:false, sample:r[4], only:null };
   });
   function team(n){ return { id:uid("p"), name:n }; }
   return {
@@ -983,7 +987,9 @@ function assignSlots(films){
     if(i === order.length) return true;
     var f = order[i];
     if(!f) return false;
-    var opts = catsOf(f).concat(["WILD"]);
+    /* A pinned entry stands for "this film, in this slot", so it gets no Wild Card
+       fallback — otherwise the solver would satisfy it the easy way and ignore the ask. */
+    var opts = f.pin ? (f.cats || []) : catsOf(f).concat(["WILD"]);
     for(var k=0;k<opts.length;k++){
       var c = opts[k];
       if(used[c] >= CAP[c]) continue;
@@ -1269,6 +1275,33 @@ function reslot(lg, tid){
   var map = assignSlots(picks.map(function(p){ return film(p.filmId); }));
   picks.forEach(function(p){ p.slot = map ? map[p.filmId] : null; });
 }
+/* Put a film a team already holds into a slot of `cat`, rearranging the rest of the
+   roster around it. Returns false and changes nothing if there is no way to do it. */
+function pinSlot(lg, tid, filmId, cat){
+  var mine = rosterOf(lg, tid);
+  var want = mine.filter(function(p){ return p.filmId === filmId; })[0];
+  if(!want) return false;
+  if(slotCat(want.slot) === cat) return true;
+  var f = film(filmId);
+  if(cat !== "WILD" && !hasCat(f, cat)) return false;
+  var others = mine.filter(function(p){ return p.filmId !== filmId; });
+  var rest = assignSlots(others.map(function(p){ return film(p.filmId); })
+    .concat([{ id:"__pin", cats:[cat], pin:true }]));
+  if(!rest) return false;
+  others.forEach(function(p){ p.slot = rest[p.filmId]; });
+  want.slot = rest["__pin"];
+  return true;
+}
+/* Which slots a film could be moved into, this roster as it stands. */
+function slotOptions(lg, tid, filmId){
+  var before = rosterOf(lg, tid).map(function(p){ return { p:p, slot:p.slot }; });
+  var out = [];
+  catsOf(film(filmId)).concat(["WILD"]).forEach(function(c){
+    if(pinSlot(lg, tid, filmId, c)) out.push(c);
+    before.forEach(function(b){ b.p.slot = b.slot; });   /* put it back */
+  });
+  return out;
+}
 function makePick(lg, tid, filmId, intoCat){
   var f = film(filmId);
   if(!f) return "Movie not found.";
@@ -1288,25 +1321,7 @@ function makePick(lg, tid, filmId, intoCat){
   reslot(lg, tid);
   /* When a film could sit in more than one slot, honour the drafter's choice if the rest
      of the roster can still be arranged around it. */
-  if(intoCat){
-    var mine = rosterOf(lg, tid);
-    var want = mine.filter(function(p){ return p.filmId === filmId; })[0];
-    if(want && slotCat(want.slot) !== intoCat){
-      var others = mine.filter(function(p){ return p.filmId !== filmId; });
-      var used = {};
-      REAL_CATS.concat(["WILD"]).forEach(function(c){ used[c] = 0; });
-      var free = CAP[intoCat] - others.filter(function(p){ return slotCat(p.slot) === intoCat; }).length;
-      if(free > 0){
-        var rest = assignSlots(others.map(function(p){ return film(p.filmId); }).concat([
-          { id:"__pin", cats:[intoCat], any:false }
-        ]));
-        if(rest){
-          others.forEach(function(p){ p.slot = rest[p.filmId]; });
-          want.slot = rest["__pin"];
-        }
-      }
-    }
-  }
+  if(intoCat) pinSlot(lg, tid, filmId, intoCat);
   lg.draft.at++;
   if(lg.draft.at >= lg.draft.seq.length) lg.draft.done = true;
   Object.keys(lg.queue).forEach(function(k){
@@ -1689,7 +1704,16 @@ function renderRosters(){
       projTotal += proj;
       if(g != null && g !== "") actTotal += Number(g);
       var out = f && hasReleased(f);
-      return '<tr><td class="slotcell" style="width:150px">' + catTag(sr.cat) + '</td>' +
+      var canMove = isCommish() || myTeamId(lg) === t.id;
+      var moves = canMove
+        ? slotOptions(lg, t.id, p.filmId).filter(function(c){ return c !== sr.cat; })
+        : [];
+      return '<tr><td class="slotcell" style="width:150px">' + catTag(sr.cat) +
+        (moves.length ? '<span class="moves">' + moves.map(function(c){
+          return '<button class="catchip ' + c + '" data-moveslot="' + lg.id + '|' + t.id + '|' + p.filmId + '|' + c +
+            '" title="Move to ' + CAT_LABEL[c] + '">&rarr; ' + esc(c === "WILD" ? "Wild" : CAT_LABEL[c].split(" / ")[0]) +
+            '</button>';
+        }).join("") + '</span>' : '') + '</td>' +
         '<td>' + filmAnchor(f) +
           '<br><span class="badge">' + esc(f ? f.studio : "") + ' &middot; ' + esc(f ? f.date : "") +
           (p.via === "waiver" ? ' &middot; waiver' : (p.via === "trade" ? ' &middot; trade' : '')) +
@@ -2351,6 +2375,20 @@ document.body.addEventListener("click", function(e){
   if(d.sl){ ui.scoreL = d.sl; render(); return; }
   if(d.claim){ doClaim(d.claim); return; }
   if(d.rmfilm){ if(commishOnly("remove a movie from the pool")) return; removeFilm(d.rmfilm); return; }
+  if(d.moveslot){
+    var mp = d.moveslot.split("|");
+    var mlg = L(mp[0]);
+    if(!mlg) return;
+    if(!isCommish() && myTeamId(mlg) !== mp[1]){ flash("That isn't your roster."); return; }
+    var mf = film(mp[2]);
+    if(pinSlot(mlg, mp[1], mp[2], mp[3])){
+      save(); render();
+      flash((mf ? mf.title : "Movie") + " moved to " + CAT_LABEL[mp[3]] + ".");
+    } else {
+      flash("Can't move " + (mf ? mf.title : "it") + " there — the rest of the roster won't fit around it.");
+    }
+    return;
+  }
   if(d.togglecat){
     if(commishOnly("change a category")) return;
     var cp = d.togglecat.split("|");
