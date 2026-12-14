@@ -58,6 +58,10 @@ h1{font-size:19px;letter-spacing:.02em;text-transform:uppercase;white-space:nowr
 .hd .right .btn.ghost{color:#E8EAEC;border-color:#41464C;background:transparent}
 
 /* ---- tab strip ---- */
+.netchip{font-family:"Roboto Condensed",Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;padding:3px 9px;border-radius:2px;border:1px solid #41464C;color:#C7CBD0;white-space:nowrap}
+.netchip.live{border-color:var(--money);color:var(--money)}
+.netchip.err{border-color:var(--marquee);color:var(--marquee)}
 .tabs{background:var(--stage);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;box-shadow:0 1px 2px rgba(0,0,0,.05)}
 .tabs .in{max-width:1240px;margin:0 auto;display:flex;overflow-x:auto;padding:0 12px}
 .tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);
@@ -163,6 +167,7 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;padding:16px 12px 3
     <div class="mark"><span class="tick"></span><h1>Chi Alpha Fantasy</h1></div>
     <div class="season">Box Office &middot; 2027</div>
     <div class="right">
+      <span id="netChip" class="netchip" title="League sync status">Local only</span>
       <button class="btn ghost sm" id="exportCsv">Export CSV</button>
       <button class="btn ghost sm" id="resetAll">Reset</button>
     </div>
@@ -182,6 +187,20 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;padding:16px 12px 3
 <div class="wrap">
 
 <section id="s-setup" class="on">
+  <div class="card">
+    <h2>Shared league</h2>
+    <p class="note">Off by default: without this, every browser keeps its own private copy and nothing is shared. Enter the league code to put this device on the shared copy, so all fourteen of you see the same draft, trades and standings. Ask whoever set up the site for the code.</p>
+    <div class="row">
+      <div style="min-width:170px"><label class="f">League code</label><input type="text" id="netCode" placeholder="shared code"></div>
+      <div style="min-width:90px"><label class="f">Season</label><input type="text" id="netSeason" placeholder="2027"></div>
+      <div style="flex:1;min-width:170px"><label class="f">I am</label><select id="netMe"></select></div>
+      <div style="align-self:flex-end" class="row">
+        <button class="btn" id="netConnect">Join shared league</button>
+        <button class="btn ghost" id="netLeave">Work offline</button>
+      </div>
+    </div>
+    <div id="netStatus" class="note"></div>
+  </div>
   <div class="card">
     <h2>Teams</h2>
     <p class="note">Up to seven teams per league, and a league can run with fewer. Each team fills ten slots: two Action/Blockbuster, two Animation, two Comedy/Horror, two Drama/Musical, two Wild Card. Wild Card takes anything.</p>
@@ -501,7 +520,152 @@ function leagueIndex(id){
   return 0;
 }
 function leagueHue(id){ return "var(--lg" + (leagueIndex(id) % 8) + ")"; }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ console.warn("save failed", e); } }
+/* ---------- shared league ----------
+   localStorage is per browser and per origin, so on its own it gives everybody a
+   private league. This keeps one copy in Netlify Blobs behind /api/league and treats
+   the local copy as a cache. Every write sends the etag we last read; if somebody
+   else has written since, the server refuses and returns the live copy instead of
+   letting one person's pick overwrite another's. */
+var CODE_KEY = "ca27:code", ME_KEY = "ca27:me";
+var net = {
+  path:"/api/league", season:"2027", code:"",
+  etag:null, mode:"local", msg:"", err:false,
+  pushing:false, pending:false, saveTimer:null, pollTimer:null, lastAt:null
+};
+
+function localSave(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ console.warn("local save failed", e); } }
+function save(){
+  localSave();
+  if(net.mode === "live") schedulePush();
+}
+function netSay(msg, err){
+  net.msg = msg; net.err = !!err;
+  renderNetStatus();
+}
+function meLabel(){
+  if(!ui.me) return "someone";
+  var lg = L(ui.me.leagueId);
+  return lg ? teamName(lg, ui.me.teamId) : "someone";
+}
+function myTeamId(lg){
+  return (ui.me && ui.me.leagueId === lg.id) ? ui.me.teamId : null;
+}
+function schedulePush(){
+  if(net.saveTimer) clearTimeout(net.saveTimer);
+  net.saveTimer = setTimeout(pushState, 500);
+}
+function adoptRemote(payload, note){
+  if(!payload || !payload.state) return;
+  S = payload.state;
+  net.etag = payload.etag || null;
+  net.lastAt = Date.now();
+  normalizeState();
+  localSave();
+  render();
+  if(note) flash(note);
+}
+function pushState(){
+  if(net.mode !== "live") return;
+  if(net.saveTimer){ clearTimeout(net.saveTimer); net.saveTimer = null; }
+  if(net.pushing){ net.pending = true; return; }
+  net.pushing = true;
+  netSay("Saving…", false);
+  fetch(net.path, {
+    method:"POST",
+    headers:{ "content-type":"application/json" },
+    body: JSON.stringify({ code:net.code, season:net.season, etag:net.etag, by:meLabel(), state:S })
+  }).then(function(r){
+    return r.json().then(function(b){ return { status:r.status, b:b }; });
+  }).then(function(res){
+    if(res.status === 200 && res.b.ok){
+      net.etag = res.b.etag || null;
+      net.lastAt = Date.now();
+      netSay("Everyone is seeing this.", false);
+    } else if(res.status === 409){
+      adoptRemote(res.b, "Your last change did not save — " + (res.b.by || "someone") + " saved first, so the league reloaded.");
+      netSay("Reloaded after a clash with " + (res.b.by || "someone") + ". Redo your last change.", true);
+    } else {
+      netSay(res.b.error || ("Save failed, HTTP " + res.status + ". Still saved on this device."), true);
+    }
+  }).catch(function(e){
+    netSay("Save failed — " + e.message + ". Still saved on this device.", true);
+  }).then(function(){
+    net.pushing = false;
+    if(net.pending){ net.pending = false; schedulePush(); }
+  });
+}
+function pull(quiet){
+  if(net.mode !== "live") return;
+  if(net.pushing || net.pending || net.saveTimer) return;   /* never clobber unpushed work */
+  fetch(net.path + "?season=" + encodeURIComponent(net.season) + "&code=" + encodeURIComponent(net.code),
+        { cache:"no-store" })
+    .then(function(r){ return r.json().then(function(b){ return { status:r.status, b:b }; }); })
+    .then(function(res){
+      if(res.status !== 200 || !res.b.ok){
+        netSay(res.b.error || ("Could not reach the league, HTTP " + res.status + "."), true);
+        return;
+      }
+      if(!res.b.exists) return;
+      if(res.b.etag && res.b.etag === net.etag){ net.lastAt = Date.now(); return; }
+      adoptRemote(res.b, quiet ? null : "Updated from the league.");
+      netSay("Updated" + (res.b.by ? " after " + res.b.by + " made a change" : "") + ".", false);
+    })
+    .catch(function(e){ netSay("Could not reach the league — " + e.message, true); });
+}
+/* Polling costs requests, and the free plan meters them, so it only runs fast while a
+   draft is live and stops entirely when the tab is in the background. */
+function pollEvery(){
+  if(document.hidden) return 0;
+  var drafting = S.leagues.some(function(l){ return l.draft && !l.draft.done; });
+  return drafting ? 4000 : 25000;
+}
+function restartPolling(){
+  if(net.pollTimer){ clearInterval(net.pollTimer); net.pollTimer = null; }
+  if(net.mode !== "live") return;
+  var ms = pollEvery();
+  if(!ms) return;
+  net.pollTimer = setInterval(function(){ pull(true); }, ms);
+}
+function connect(quiet){
+  net.code = (document.getElementById("netCode").value || "").trim();
+  net.season = (document.getElementById("netSeason").value || "2027").trim() || "2027";
+  if(!net.code){ netSay("Enter the league code first.", true); return; }
+  try{ localStorage.setItem(CODE_KEY, net.code); }catch(e){}
+  netSay("Connecting…", false);
+  fetch(net.path + "?season=" + encodeURIComponent(net.season) + "&code=" + encodeURIComponent(net.code),
+        { cache:"no-store" })
+    .then(function(r){ return r.json().then(function(b){ return { status:r.status, b:b }; }); })
+    .then(function(res){
+      if(res.status === 401){ net.mode = "local"; netSay("That league code is wrong. Still working offline.", true); renderNetStatus(); return; }
+      if(res.status === 503){ net.mode = "local"; netSay(res.b.error || "The league endpoint is not configured yet.", true); return; }
+      if(res.status === 404){ net.mode = "local"; netSay("No league endpoint at " + net.path + " — the function is not deployed.", true); return; }
+      if(res.status !== 200 || !res.b.ok){ net.mode = "local"; netSay(res.b.error || ("HTTP " + res.status), true); return; }
+      net.mode = "live";
+      if(res.b.exists){
+        adoptRemote(res.b, quiet ? null : "Joined the shared league.");
+        netSay("Joined. Last change " + (res.b.by ? "by " + res.b.by : "") +
+          (res.b.updatedAt ? " at " + new Date(res.b.updatedAt).toLocaleString() : "") + ".", false);
+      } else {
+        net.etag = null;
+        netSay("No shared copy yet — uploading what is on this device as the starting point.", false);
+        pushState();
+      }
+      restartPolling();
+    })
+    .catch(function(e){
+      net.mode = "local";
+      netSay("Could not reach " + net.path + " — " + e.message, true);
+    });
+}
+function goOffline(){
+  net.mode = "local";
+  net.etag = null;
+  if(net.pollTimer){ clearInterval(net.pollTimer); net.pollTimer = null; }
+  try{ localStorage.removeItem(CODE_KEY); }catch(e){}
+  netSay("Working offline. Changes stay on this device only.", false);
+  render();
+}
+document.addEventListener("visibilitychange", restartPolling);
 function load(){
   try{
     var raw = localStorage.getItem(KEY);
@@ -921,7 +1085,7 @@ function go(tab){
 }
 function render(){
   renderSetup(); renderDraft(); renderRosters(); renderTrades(); renderWaivers(); renderGross(); renderStandings();
-  renderSyncStatus();
+  renderSyncStatus(); renderNetStatus(); renderMePicker();
 }
 
 /* setup */
@@ -1017,6 +1181,15 @@ function renderDraft(){
   document.getElementById("openSlots").innerHTML = tid ? openSlotsHtml(lg, tid)
     : '<p class="empty">Open slots show for whichever team is on the clock.</p>';
 
+  /* When somebody has said which team they are, they can only pick on their own turn.
+     Without that, fourteen people on one shared league would pick over each other. */
+  var mine = myTeamId(lg);
+  var myTurn = !mine || mine === tid;
+  if(tid && !myTurn){
+    document.getElementById("openSlots").innerHTML =
+      '<p class="empty">Waiting on ' + esc(teamName(lg, tid)) + ' to pick. You are ' + esc(teamName(lg, mine)) + '.</p>';
+  }
+
   var q = ui.poolQ.toLowerCase();
   var list = availableFilms(lg).filter(function(f){
     if(ui.poolCat && f.cat !== ui.poolCat) return false;
@@ -1027,13 +1200,14 @@ function renderDraft(){
   document.getElementById("pool").innerHTML = list.length ? '<table><thead><tr>' +
     '<th>Movie</th><th>Release</th><th class="num">Sample</th><th></th></tr></thead><tbody>' +
     list.map(function(f){
-      var ok = tid && fits(lg, tid, f);
+      var ok = tid && myTurn && fits(lg, tid, f);
       return '<tr><td><strong>' + esc(f.title) + '</strong><br>' + catTag(f.cat) + ' ' + onlyTag(f) +
         '<br><span class="badge">' + esc(f.studio) + '</span></td>' +
         '<td class="badge">' + esc(f.date) + '</td>' +
         '<td class="num est">' + money(f.sample) + '</td>' +
         '<td style="white-space:nowrap">' +
-        (tid ? '<button class="btn sm" data-pick="' + f.id + '"' + (ok ? '' : ' disabled title="No slot open for it, or the pool cannot spare it"') + '>Draft</button> ' : '') +
+        (tid ? '<button class="btn sm" data-pick="' + f.id + '"' + (ok ? '' : ' disabled title="' +
+          (myTurn ? 'No slot open for it, or the pool cannot spare it' : 'Not your turn') + '"') + '>Draft</button> ' : '') +
         '<button class="btn ghost sm" data-queue="' + f.id + '">+ Queue</button></td></tr>';
     }).join("") + '</tbody></table>' : '<p class="empty" style="padding:12px">No movies match that search.</p>';
 
@@ -1342,6 +1516,35 @@ function addMovie(){
   save(); render(); flash(title + " added to the pool.");
 }
 
+function renderNetStatus(){
+  var chip = document.getElementById("netChip");
+  if(chip){
+    chip.className = "netchip" + (net.mode === "live" ? (net.err ? " err" : " live") : (net.err ? " err" : ""));
+    chip.textContent = net.mode === "live" ? (net.err ? "Sync problem" : "Shared") : "Local only";
+  }
+  var el = document.getElementById("netStatus");
+  if(!el) return;
+  el.className = net.err ? "bad" : "note";
+  var extra = net.mode === "live" && ui.me ? "  ·  Picking as " + meLabel() : "";
+  el.textContent = (net.msg || "Working offline. Changes stay on this device only.") + extra;
+}
+function renderMePicker(){
+  var sel = document.getElementById("netMe");
+  if(!sel) return;
+  var sig = S.leagues.map(function(l){
+    return l.id + ":" + l.name + ":" + l.teams.map(function(t){ return t.id + t.name; }).join(",");
+  }).join("|");
+  if(sel.dataset.sig !== sig){
+    sel.innerHTML = '<option value="">Commissioner — can pick for anyone</option>' +
+      S.leagues.map(function(l){
+        return '<optgroup label="' + esc(l.name) + '">' + l.teams.map(function(t){
+          return '<option value="' + l.id + '|' + t.id + '">' + esc(t.name) + '</option>';
+        }).join("") + '</optgroup>';
+      }).join("");
+    sel.dataset.sig = sig;
+  }
+  sel.value = ui.me ? (ui.me.leagueId + "|" + ui.me.teamId) : "";
+}
 function renderSyncStatus(){
   var el = document.getElementById("syncStatus");
   if(!el) return;
@@ -1484,6 +1687,8 @@ document.body.addEventListener("click", function(e){
   if(d.pick){
     var lgp = L(ui.draftL), ptid = onClock(lgp);
     if(!ptid){ flash("No draft running."); return; }
+    var myp = myTeamId(lgp);
+    if(myp && myp !== ptid){ flash("It is " + teamName(lgp, ptid) + "'s pick, not yours."); return; }
     var err = makePick(lgp, ptid, d.pick);
     if(err) flash(err); else flash(teamName(lgp,ptid) + " drafted " + film(d.pick).title + ".");
     render(); return;
@@ -1519,9 +1724,18 @@ document.body.addEventListener("click", function(e){
     return;
   }
   if(t.id === "syncNow"){ syncNow(false); return; }
+  if(t.id === "netConnect"){ connect(false); return; }
+  if(t.id === "netLeave"){ goOffline(); return; }
   if(t.id === "resetAll"){
-    if(confirm("Reset everything — teams, picks, trades, claims and grosses?")){
-      S = freshState(); boot(); flash("League reset.");
+    if(confirm(net.mode === "live"
+        ? "Reset everything for the whole league — teams, picks, trades, claims and grosses? This replaces the shared copy everyone sees."
+        : "Reset everything — teams, picks, trades, claims and grosses?")){
+      S = freshState();
+      normalizeState();
+      localSave();
+      go("setup");
+      if(net.mode === "live") pushState();
+      flash("League reset.");
     }
     return;
   }
@@ -1548,6 +1762,8 @@ document.body.addEventListener("input", function(e){
     save(); renderStandings(); renderRosters();
     return;
   }
+  if(el.id === "netCode"){ return; }      /* read when Join is pressed */
+  if(el.id === "netSeason"){ return; }
   if(el.id === "syncUrl"){ S.sync.url = el.value; save(); return; }
   if(el.id === "syncYear"){ S.sync.year = el.value; save(); return; }
   if(el.id === "poolSearch"){ ui.poolQ = el.value; renderDraft(); return; }
@@ -1558,6 +1774,18 @@ document.body.addEventListener("change", function(e){
   var el = e.target;
   if(el.id === "poolCat"){ ui.poolCat = el.value; renderDraft(); return; }
   if(el.id === "onlyRostered"){ renderGross(); return; }
+  if(el.id === "netMe"){
+    var v = el.value;
+    if(!v){ ui.me = null; try{ localStorage.removeItem(ME_KEY); }catch(e){} }
+    else {
+      var parts = v.split("|");
+      ui.me = { leagueId:parts[0], teamId:parts[1] };
+      try{ localStorage.setItem(ME_KEY, JSON.stringify(ui.me)); }catch(e){}
+    }
+    render();
+    flash(ui.me ? "You are " + meLabel() + "." : "Commissioner mode — you can pick for anyone.");
+    return;
+  }
   if(el.id === "syncChart"){ S.sync.chart = el.value; save(); syncNow(false); return; }
   if(el.id === "syncAuto"){
     setAutoSync(el.checked);
@@ -1570,10 +1798,11 @@ document.body.addEventListener("change", function(e){
 });
 
 /* ---------- boot ---------- */
-function boot(){
-  if(!S.leagues.length) S.leagues.push(newLeague("League 1", []));
+function normalizeState(){
+  if(!S.leagues || !S.leagues.length) S.leagues = [newLeague("League 1", [])];
   var ids = S.leagues.map(function(l){ return l.id; });
   if(ids.indexOf(ui.rosterL) < 0) ui.rosterL = ids[0];
+  if(ids.indexOf(ui.draftL) < 0) ui.draftL = ids[0];
   if(ui.scoreL !== "all" && ids.indexOf(ui.scoreL) < 0) ui.scoreL = "all";
   S.leagues.forEach(function(lg){
     lg.order = lg.teams.map(function(t){ return t.id; });
@@ -1581,20 +1810,39 @@ function boot(){
     lg.queue = lg.queue || {};
     lg.teams.forEach(function(t){ reslot(lg, t.id); });
   });
-  if(ids.indexOf(ui.draftL) < 0) ui.draftL = ids[0];
   S.manual = S.manual || {};
   S.sync = S.sync || {};
   if(!S.sync.url) S.sync.url = "/.netlify/functions/grosses";
   if(!S.sync.year) S.sync.year = "2027";
   if(!S.sync.chart) S.sync.chart = "released";
+  /* an identity pointing at a team that no longer exists is worse than none */
+  if(ui.me){
+    var lg = L(ui.me.leagueId);
+    if(!lg || !lg.teams.some(function(t){ return t.id === ui.me.teamId; })) ui.me = null;
+  }
+  restartPolling();
+}
+
+function boot(){
+  try{
+    var savedMe = JSON.parse(localStorage.getItem(ME_KEY) || "null");
+    if(savedMe && savedMe.leagueId && savedMe.teamId) ui.me = savedMe;
+  }catch(e){}
+  normalizeState();
   document.getElementById("syncUrl").value = S.sync.url;
   document.getElementById("syncYear").value = S.sync.year;
   document.getElementById("syncChart").value = S.sync.chart;
   document.getElementById("syncAuto").checked = !!S.sync.auto;
-  save();
+  var code = "";
+  try{ code = localStorage.getItem(CODE_KEY) || ""; }catch(e){}
+  document.getElementById("netCode").value = code;
+  document.getElementById("netSeason").value = net.season;
+
+  localSave();
   go("setup");
   syncNow(true);
   if(S.sync.auto) setAutoSync(true);
+  if(code) connect(true);   /* rejoin the shared league this browser was last on */
 }
 S = load() || freshState();
 boot();
