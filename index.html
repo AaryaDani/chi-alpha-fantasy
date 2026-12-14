@@ -404,12 +404,16 @@ function slotCat(slotId){ return slotId ? slotId.split("#")[0] : null; }
    Every wide release on The Numbers' 2027 theatrical schedule as of 14 Dec 2026:
    www.the-numbers.com/movies/release-schedule/2027. Limited-only runs, re-releases,
    Oscar-qualifying runs and special engagements are left out.
+   Dated 2027 theatrical titles from the league's IMDb list that the schedule does not
+   carry are folded in too; that list also held TV series, films already out and 2028
+   releases, which are not here.
    Categories are assigned here, not taken from The Numbers, whose schedule page has no
    genre column. The number is an invented placeholder gross in $M. */
 var SLATE = [
 
   /* Jan */
   ["Pendulum","Vertical","Jan 1","DRAMA",10],
+  ["The Caged","Independent","Jan 5","COMEDY",8],
   ["Cloud Girl","Viva Pictures","Jan 8","ANIM",15],
   ["Artificial","Neon","Jan 8","DRAMA",20],
   ["The Beekeeper 2","Amazon MGM","Jan 15","ACTION",70],
@@ -417,11 +421,14 @@ var SLATE = [
   ["Children of Blood and Bone","Paramount","Jan 15","ACTION",60],
   ["Fing!","Angel Studios","Jan 15","COMEDY",12],
   ["River","Universal","Jan 15","COMEDY",55],
+  ["Painter","Independent","Jan 15","DRAMA",12],
+  ["Occupant","Independent","Jan 15","COMEDY",10],
   ["Air Bud Returns","Cineverse","Jan 22","COMEDY",20],
   ["Animal Friends","Warner Bros.","Jan 22","COMEDY",90],
   ["Lords of War","Vertical","Jan 22","DRAMA",15],
   ["The Third Parent","Bleecker Street","Jan 22","COMEDY",18],
   ["Tangles","IFC","Jan 22","ANIM",10],
+  ["Imposters","Independent","Jan 26","COMEDY",15],
   ["Drag","Briarcliff","Jan 29","DRAMA",8],
   ["Karoshi","Lionsgate","Jan 29","COMEDY",35],
   ["Maserati: The Brothers","Magenta Light","Jan 29","DRAMA",10],
@@ -430,10 +437,12 @@ var SLATE = [
   ["Witch on the Holy Night","Sony","Jan 29","ANIM",15],
 
   /* Feb */
+  ["What Happened to Doris?","Independent","Feb 4","COMEDY",8],
   ["The Comeback King","Universal","Feb 5","COMEDY",70],
   ["Ice Age: Boiling Point","20th Century","Feb 5","ANIM",140],
   ["Lice","Magenta Light","Feb 5","COMEDY",10],
   ["Remain","Warner Bros.","Feb 5","DRAMA",50],
+  ["The Wandering Earth 3: Part One","CMC Pictures","Feb 6","ACTION",25],
   ["In a Violent Nature 2","IFC","Feb 12","COMEDY",15],
   ["Narnia: The Magician's Nephew","Netflix","Feb 12","ACTION",60],
   ["Wife & Dog","Black Bear","Feb 12","DRAMA",10],
@@ -441,6 +450,7 @@ var SLATE = [
   ["Babies","Vertical","Feb 19","COMEDY",10],
   ["CoComelon: The Movie","Universal","Feb 19","ANIM",55],
   ["Untitled Neon Horror Film","Neon","Feb 19","COMEDY",25],
+  ["Fight for '84","Independent","Feb 19","DRAMA",30],
   ["K-Pop: The Debut","Paramount","Feb 26","DRAMA",40],
   ["Live Like That","Sony","Feb 26","DRAMA",15],
   ["The Revenge of La Llorona","Warner Bros.","Feb 26","COMEDY",45],
@@ -450,12 +460,14 @@ var SLATE = [
   ["The Thomas Crown Affair","Amazon MGM","Mar 5","ACTION",70],
   ["Untitled DC Event Film","Warner Bros.","Mar 5","ACTION",150],
   ["Wind of Change","Roadside Attractions","Mar 5","DRAMA",12],
+  ["Invertigo","Independent","Mar 5","COMEDY",15],
   ["The Chosen Crucifixion","Amazon MGM","Mar 12","DRAMA",50],
   ["The Exorcist: Martyrs","Universal","Mar 12","COMEDY",80],
   ["Untitled Warner Bros. Event Film","Warner Bros.","Mar 12","ACTION",90],
   ["The Nightingale","Sony","Mar 19","DRAMA",60],
   ["Sonic the Hedgehog 4","Paramount","Mar 19","ACTION",180],
   ["Wolf Cre3k","Cineverse","Mar 19","COMEDY",12],
+  ["The Riders","Independent","Mar 25","DRAMA",40],
   ["The Apothecary Diaries: The Late Lady's Treasure","Sony","Mar 26","ANIM",20],
   ["Day Drinker","Lionsgate","Mar 26","ACTION",55],
   ["Godzilla x Kong: Supernova","Warner Bros.","Mar 26","ACTION",190],
@@ -464,8 +476,10 @@ var SLATE = [
   ["Play House","Focus Features","Apr 2","COMEDY",25],
   ["The Surgeon","Sony","Apr 2","DRAMA",40],
   ["Untitled Disney Film (April)","Walt Disney","Apr 2","ACTION",80],
+  ["Untitled Romy and Michele Sequel","Independent","Apr 8","COMEDY",30],
   ["Boys for Life","Paramount","Apr 9","COMEDY",55],
   ["Panic Carefully","Warner Bros.","Apr 9","ACTION",50],
+  ["Grown Ups 3","Independent","Apr 9","COMEDY",70],
   ["Cliffhanger","Vertical","Apr 16","ACTION",30],
   ["Monitor","Searchlight","Apr 16","DRAMA",20],
   ["Not Alone","Universal","Apr 16","ANIM",90],
@@ -473,12 +487,14 @@ var SLATE = [
   ["Spaceballs: The New One","Amazon MGM","Apr 23","COMEDY",65],
   ["The Legend of Zelda","Sony","Apr 30","ACTION",265],
   ["One Second After","Roadside Attractions","Apr 30","DRAMA",15],
+  ["Orphan 3","Independent","Apr 30","COMEDY",30],
 
   /* May */
   ["The Resurrection of the Christ: Part One","Lionsgate","May 6","DRAMA",120],
   ["Anything But Ghosts","Focus Features","May 7","COMEDY",25],
   ["Beach Read","20th Century","May 7","COMEDY",45],
   ["Viqueens","Ketchup Entertainment","May 7","ANIM",8],
+  ["Visitation","Independent","May 7","COMEDY",20],
   ["F.A.S.T.","Warner Bros.","May 14","ACTION",95],
   ["Bad Fairies","Warner Bros.","May 21","ANIM",85],
   ["The Catch","Universal","May 21","COMEDY",50],
