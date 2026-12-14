@@ -1,1001 +1,1543 @@
+<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chi Alpha Fantasy</title>
+<title>Chi Alpha Fantasy · Draft 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;500;600;700&display=swap');
-
 :root{
   color-scheme: light;
-  --chrome:#20252E; --chrome-2:#2B313C; --chrome-ink:#F2F4F7; --chrome-mut:#9BA4B2;
-  --bg:#EEF0F3; --card:#FFFFFF; --line:#DDE1E7; --line-2:#C7CCD4;
-  --text:#14181F; --muted:#5C6572;
-  --red:#C8102E; --red-ink:#FFFFFF;
-  --money:#137A4D; --warn:#A8650A; --blue:#1B5FA8;
-  --row-alt:#F7F8FA;
+  --bg:#F2F3F5; --stage:#FFFFFF; --panel:#F7F8F9; --sunk:#EDEFF2;
+  --line:#DCE0E5; --hair:#EAECF0;
+  --text:#1A1A1A; --muted:#6E7277;
+  --bar:#121417; --bar-ink:#FFFFFF;
+  --marquee:#D50A0A; --marquee-ink:#FFFFFF;
+  --stub:#D50A0A; --money:#0A8A3C; --link:#1263A0;
+  --zebra:#FAFBFC;
+  --lg0:#1263A0; --lg1:#6B3FA0; --lg2:#0A8A3C; --lg3:#B4232F;
+  --lg4:#8A5E00; --lg5:#1F6E8C; --lg6:#A33E8A; --lg7:#3E6B2F;
+  --cACTION:#B4232F; --cANIM:#0F6E4A; --cCOMEDY:#24579F; --cDRAMA:#8A5E00; --cWILD:#6B35A8;
 }
 @media (prefers-color-scheme: dark){
   :root{
     color-scheme: dark;
-    --chrome:#0C0F14; --chrome-2:#161B23; --chrome-ink:#EEF1F5; --chrome-mut:#8B94A3;
-    --bg:#11151B; --card:#1A1F27; --line:#2A313C; --line-2:#3A434F;
-    --text:#E9EDF2; --muted:#98A2B0;
-    --red:#FF4D5E; --red-ink:#1A0005;
-    --money:#4FD39A; --warn:#E0A33C; --blue:#6FA8E8;
-    --row-alt:#1F252E;
+    --bg:#101214; --stage:#1B1E21; --panel:#23272B; --sunk:#15181A;
+    --line:#2E3338; --hair:#282C31;
+    --text:#F2F3F5; --muted:#9BA1A8;
+    --bar:#000000; --bar-ink:#FFFFFF;
+    --marquee:#E8242A; --marquee-ink:#FFFFFF;
+    --stub:#E8242A; --money:#3FBE6B; --link:#6AADE4;
+    --zebra:#1F2225;
+    --lg0:#6AADE4; --lg1:#B48BE0; --lg2:#3FBE6B; --lg3:#F0616E;
+    --lg4:#E0A93A; --lg5:#6FD0E8; --lg6:#EE8FD0; --lg7:#9FD47A;
+    --cACTION:#F0616E; --cANIM:#3DD68C; --cCOMEDY:#79ACF7; --cDRAMA:#E0A93A; --cWILD:#BB87EC;
   }
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
-h1,h2,h3,.cond{font-family:"Barlow Condensed",'Arial Narrow',sans-serif;font-weight:600;margin:0;letter-spacing:.01em}
-button{font-family:inherit;font-size:inherit;cursor:pointer}
-input,select{font-family:inherit;font-size:inherit}
-:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-.hidden{display:none!important}
+body{background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+h1,h2,h3,th,.cond{font-family:"Roboto Condensed","Arial Narrow",Arial,sans-serif;margin:0}
+h1,h2,h3{font-weight:700}
+button{font:inherit;cursor:pointer}
+input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--link);outline-offset:1px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 12px 56px}
 
-/* chrome */
-.top{background:var(--chrome);color:var(--chrome-ink);position:sticky;top:0;z-index:30;border-bottom:3px solid var(--red)}
-.top-in{max-width:1300px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.brand{font-family:"Barlow Condensed",sans-serif;font-size:24px;text-transform:uppercase;line-height:1}
-.brand b{color:var(--red);font-weight:600}
-.season{color:var(--chrome-mut);font-size:12px;border-left:1px solid var(--chrome-2);padding-left:12px}
-.spacer{flex:1}
-.me{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--chrome-mut)}
-.me b{color:var(--chrome-ink);font-weight:600}
-.nav{background:var(--chrome-2);overflow-x:auto}
-.nav-in{max-width:1300px;margin:0 auto;display:flex;padding:0 18px}
-.nav button{background:none;border:none;color:var(--chrome-mut);padding:10px 15px;font-family:"Barlow Condensed",sans-serif;font-size:16px;text-transform:uppercase;white-space:nowrap;border-bottom:3px solid transparent}
-.nav button[aria-selected=true]{color:#fff;border-bottom-color:var(--red)}
-.nav button:disabled{opacity:.35;cursor:not-allowed}
+/* ---- black bar ---- */
+header{background:var(--bar);color:var(--bar-ink)}
+.hd{max-width:1240px;margin:0 auto;padding:0 12px;height:52px;display:flex;align-items:center;gap:12px}
+.mark{display:flex;align-items:center;gap:9px;min-width:0}
+.mark .tick{width:4px;height:22px;background:var(--marquee);flex:none}
+h1{font-size:19px;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd .season{font-family:"Roboto Condensed",Arial,sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:#B9BEC4;border-left:1px solid #3A3F45;padding-left:12px;white-space:nowrap}
+.hd .right{margin-left:auto;display:flex;gap:6px;align-items:center}
+.hd .right .btn.ghost{color:#E8EAEC;border-color:#41464C;background:transparent}
 
-main{max-width:1300px;margin:0 auto;padding:18px}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:18px;align-items:start}
-.cols.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-@media (max-width:1000px){.cols,.cols.even{grid-template-columns:1fr}}
-.stack>*+*{margin-top:18px}
+/* ---- tab strip ---- */
+.tabs{background:var(--stage);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.tabs .in{max-width:1240px;margin:0 auto;display:flex;overflow-x:auto;padding:0 12px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);
+  padding:12px 15px 9px;white-space:nowrap;font-family:"Roboto Condensed",Arial,sans-serif;
+  font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.tabs button:hover{color:var(--text)}
+.tabs button[aria-selected="true"]{color:var(--text);border-bottom-color:var(--marquee)}
 
-.card{background:var(--card);border:1px solid var(--line);border-radius:4px;overflow:hidden}
-.card>header{padding:9px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
-.card>header h2{font-size:17px;text-transform:uppercase}
-.card>header .spacer{flex:1}
-.body{padding:14px}
-.body>p{margin:0 0 12px;color:var(--muted);max-width:66ch}
+section{display:none;padding-top:14px}
+section.on{display:block}
 
-label.f{display:block;margin-bottom:12px}
-label.f span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
-input[type=text],input[type=password],input[type=number],select{width:100%;padding:8px 10px;background:var(--bg);color:var(--text);border:1px solid var(--line-2);border-radius:3px}
-.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
-.row>*{flex:1;min-width:0}
-.row>.sh{flex:0 0 auto}
+/* ---- panels ---- */
+.card{background:var(--stage);border:1px solid var(--line);border-radius:2px;margin-bottom:12px}
+.card > h2{font-size:15px;letter-spacing:.06em;text-transform:uppercase;padding:9px 12px;
+  border-bottom:1px solid var(--line);background:var(--panel)}
+.card > *:not(h2){margin-left:12px;margin-right:12px}
+.card > h2{margin:0}
+.card > *:first-child:not(h2){margin-top:12px}
+.card > h2 + *{margin-top:12px}
+.card > *:last-child{margin-bottom:12px}
+.note{color:var(--muted);font-size:12.5px;margin-top:8px;margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
 
-.btn{background:var(--red);color:var(--red-ink);border:1px solid transparent;border-radius:3px;padding:8px 15px;font-weight:600}
-.btn:hover{filter:brightness(1.08)}
-.btn.q{background:transparent;color:var(--text);border-color:var(--line-2);font-weight:500;padding:6px 11px}
-.btn.q:hover{background:var(--row-alt)}
-.btn.go{background:var(--money);color:#fff}
-.btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
-.btn.wide{width:100%;padding:11px;font-size:15px}
-.mini{background:none;border:none;color:var(--muted);padding:2px 6px;font-size:15px}
-.mini:hover{color:var(--text)}
+.btn{background:var(--marquee);color:var(--marquee-ink);border:1px solid var(--marquee);border-radius:2px;
+  padding:6px 13px;font-weight:700;font-size:13px;letter-spacing:.03em}
+.btn:hover:not(:disabled){filter:brightness(1.08)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.ghost{background:var(--stage);color:var(--text);border:1px solid var(--line);font-weight:700}
+.btn.ghost:hover:not(:disabled){background:var(--panel)}
+.btn.sm{padding:3px 9px;font-size:12px}
+.btn.x{background:none;border:1px solid var(--line);color:var(--muted);padding:2px 7px;border-radius:2px;font-size:12px}
+.btn.x:hover{color:var(--marquee);border-color:var(--marquee)}
 
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
-th{font-family:"Barlow Condensed",sans-serif;font-size:13px;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--row-alt)}
-tbody tr:nth-child(even){background:var(--row-alt)}
+input[type=text],input[type=number],select{background:var(--stage);border:1px solid var(--line);
+  border-radius:2px;padding:6px 8px;width:100%}
+label.f{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+
+/* ---- tables ---- */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--muted);padding:7px 8px;background:var(--panel);border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--hair)}
+tbody tr:nth-child(even){background:var(--zebra)}
+tbody tr:hover{background:var(--sunk)}
+tr:last-child td{border-bottom:0}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-td.gross{color:var(--money);font-weight:600}
-.slot{width:112px;color:var(--muted);font-size:12.5px}
-.pos{width:30px;font-family:"Barlow Condensed",sans-serif;font-size:17px;color:var(--muted)}
-tr.mine{box-shadow:inset 3px 0 0 var(--red)}
 
-.pill{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;border:1px solid var(--line-2);color:var(--muted)}
-.pill.l1{border-color:var(--blue);color:var(--blue)}
-.pill.l2{border-color:var(--warn);color:var(--warn)}
-.pill.open{border-color:var(--money);color:var(--money)}
-.pill.on{background:var(--red);border-color:var(--red);color:var(--red-ink)}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;
+  border-radius:2px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.only{color:var(--lc);border-color:var(--lc)}
+.lgdot{display:inline-block;width:4px;height:16px;background:var(--lc);margin-right:8px;vertical-align:middle}
+.cat{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:2px 6px;border-radius:2px;white-space:nowrap;
+  color:var(--cc);background:color-mix(in srgb, var(--cc) 14%, transparent)}
+.cat.ACTION{--cc:var(--cACTION)} .cat.ANIM{--cc:var(--cANIM)} .cat.COMEDY{--cc:var(--cCOMEDY)}
+.cat.DRAMA{--cc:var(--cDRAMA)} .cat.WILD{--cc:var(--cWILD)}
+.money{color:var(--money);font-variant-numeric:tabular-nums;font-weight:700}
+.est{color:var(--muted);font-variant-numeric:tabular-nums}
+.badge{font-size:11.5px;color:var(--muted)}
+.ok{color:var(--money);font-size:12.5px}
+.bad{color:var(--marquee);font-size:12.5px}
+.empty{color:var(--muted);font-size:13px;padding:10px 0}
 
-.clock{background:var(--chrome);color:var(--chrome-ink);border-radius:4px;padding:14px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.clock .who{font-family:"Barlow Condensed",sans-serif;font-size:26px;text-transform:uppercase;line-height:1.1}
-.clock .sub{color:var(--chrome-mut);font-size:12.5px}
-.timer{font-family:"Barlow Condensed",sans-serif;font-size:34px;line-height:1;font-variant-numeric:tabular-nums;padding:4px 14px;border:2px solid var(--chrome-2);border-radius:3px}
-.timer.low{color:var(--red);border-color:var(--red)}
+/* ---- on the clock ---- */
+.clock{display:flex;align-items:center;gap:16px;background:var(--stage);border:1px solid var(--line);
+  border-top:3px solid var(--marquee);border-radius:2px;padding:12px;margin-bottom:12px;flex-wrap:wrap}
+.clock .eyebrow{font-family:"Roboto Condensed",Arial,sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--marquee)}
+.clock .who{font-family:"Roboto Condensed",Arial,sans-serif;font-weight:700;font-size:26px;line-height:1.1}
+.clock .meta{color:var(--muted);font-size:12px}
 
-.list{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:3px}
-.list table{border-collapse:collapse}
-.list th{position:sticky;top:0;z-index:2}
-.tools{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.tools input{flex:1;min-width:140px}
-.tools select{flex:0 0 auto;width:auto}
+.board{overflow-x:auto;border:1px solid var(--line);border-radius:2px;background:var(--stage)}
+.board table{min-width:780px}
+.board td{vertical-align:top;font-size:12.5px;border-right:1px solid var(--hair)}
+.board td:last-child{border-right:0}
+.board .slot{color:var(--muted);font-size:10.5px;display:block}
+.board .mv{display:block;margin-top:1px;line-height:1.3}
+.board td.live{background:color-mix(in srgb, var(--marquee) 9%, transparent)}
+.board td.rowlab{white-space:nowrap;background:var(--panel)}
+.board tbody tr:nth-child(even){background:transparent}
+.board tbody tr:hover{background:transparent}
 
-.feed{max-height:330px;overflow:auto;font-size:13px}
-.feed div{padding:7px 0;border-bottom:1px solid var(--line);color:var(--muted)}
-.feed div b{color:var(--text)}
-.feed time{display:block;font-size:11.5px;opacity:.8}
-
-.note{border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--card);padding:10px 13px;border-radius:3px;font-size:13px;color:var(--muted);margin-bottom:14px}
-.empty{color:var(--muted);padding:26px 14px;text-align:center}
-.switch{display:flex;align-items:center;gap:9px;margin-bottom:12px;cursor:pointer}
-.switch input{width:auto;margin:0}
-.switch small{color:var(--muted)}
-.segs{display:inline-flex;border:1px solid var(--line-2);border-radius:3px;overflow:hidden}
-.segs button{background:var(--card);border:none;padding:6px 14px;color:var(--muted);font-size:13px}
-.segs button[aria-pressed=true]{background:var(--chrome);color:#fff}
-
-/* auth */
-.gate{max-width:420px;margin:48px auto}
-.gate .brandbig{font-family:"Barlow Condensed",sans-serif;font-size:40px;text-transform:uppercase;line-height:1;margin-bottom:4px}
-.gate .brandbig b{color:var(--red)}
-.gate p.lede{color:var(--muted);margin:0 0 20px}
-.err{color:var(--red);font-size:13px;min-height:18px}
-
-.trade{border:1px solid var(--line);border-radius:3px;padding:12px;margin-bottom:12px;background:var(--row-alt)}
-.trade .hd{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
-.trade .hd b{font-size:15px}
-.trade .side{font-size:13px;margin:3px 0}
-.trade .side em{font-style:normal;color:var(--muted)}
-.chk{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px}
-.chk input{width:auto;margin:0}
-.scroller{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:3px;padding:8px 10px;background:var(--bg)}
+.pool{max-height:470px;overflow:auto;border:1px solid var(--line);border-radius:2px}
+.pool table{font-size:12.5px}
+.pool thead th{position:sticky;top:0;z-index:2}
+.q{display:flex;align-items:center;gap:8px;padding:5px 8px;border-bottom:1px solid var(--hair);font-size:12.5px}
+.lgcard{border:1px solid var(--line);border-top:3px solid var(--lc);border-radius:2px;padding:10px}
+.lgcard table{margin-top:4px}
+.slotgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:5px}
+.slotbox{display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid var(--line);
+  border-radius:2px;font-size:12.5px;background:var(--stage)}
+.slotbox.open{border-style:dashed;color:var(--muted)}
+.flash{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--bar);color:#fff;
+  padding:9px 16px;border-radius:2px;font-size:13px;z-index:90;box-shadow:0 3px 14px rgba(0,0,0,.35);max-width:92vw}
+footer{color:var(--muted);font-size:11.5px;text-align:center;padding:16px 12px 36px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 
-<!-- ================= SIGN IN ================= -->
-<div id="gate" class="gate">
-  <div class="brandbig">Chi Alpha <b>Fantasy</b></div>
-  <p class="lede">Box office, 2027 season.</p>
-  <div class="card">
-    <header><h2 id="gateTitle">Sign in</h2><span class="spacer"></span>
-      <button class="btn q" id="toggleMode">Create a team</button></header>
-    <div class="body">
-      <div id="signinBox">
-        <label class="f"><span>Your name</span><select id="whoSel"></select></label>
-        <label class="f"><span>PIN</span><input type="password" id="pinIn" inputmode="numeric" maxlength="6" placeholder="4-6 digits"></label>
-        <p class="err" id="signinErr"></p>
-        <button class="btn wide" id="doSignin">Sign in</button>
-      </div>
-      <div id="signupBox" class="hidden">
-        <label class="f"><span>Your name</span><input type="text" id="suName" autocomplete="off" placeholder="e.g. Aarya"></label>
-        <label class="f"><span>Team name</span><input type="text" id="suTeam" autocomplete="off" placeholder="e.g. Opening Weekend Warriors"></label>
-        <label class="f"><span>League</span><select id="suDiv"><option value="l1">League 1</option><option value="l2">League 2</option></select></label>
-        <label class="f"><span>Set a PIN</span><input type="password" id="suPin" inputmode="numeric" maxlength="6" placeholder="4-6 digits"></label>
-        <p class="err" id="signupErr"></p>
-        <button class="btn wide" id="doSignup">Create team</button>
-      </div>
-      <p class="note" style="margin:16px 0 0">The PIN keeps your teammates from picking on your behalf. It is not real security — everything lives in this page's shared storage, so don't reuse a PIN you care about.</p>
+<header>
+  <div class="hd">
+    <div class="mark"><span class="tick"></span><h1>Chi Alpha Fantasy</h1></div>
+    <div class="season">Box Office &middot; 2027</div>
+    <div class="right">
+      <button class="btn ghost sm" id="exportCsv">Export CSV</button>
+      <button class="btn ghost sm" id="resetAll">Reset</button>
     </div>
   </div>
-</div>
-
-<!-- ================= APP ================= -->
-<div id="app" class="hidden">
-<header class="top">
-  <div class="top-in">
-    <span class="brand">Chi Alpha <b>Fantasy</b></span>
-    <span class="season">Box Office · 2027</span>
-    <span class="spacer"></span>
-    <span class="me" id="meBox"></span>
-    <button class="btn q" id="signout">Sign out</button>
-  </div>
-  <nav class="nav"><div class="nav-in" role="tablist">
-    <button role="tab" data-tab="team" aria-selected="true">My Team</button>
-    <button role="tab" data-tab="league">League</button>
-    <button role="tab" data-tab="draft">Draft</button>
-    <button role="tab" data-tab="wire">Waiver Wire</button>
-    <button role="tab" data-tab="trades">Trades</button>
-    <button role="tab" data-tab="players">Players</button>
-    <button role="tab" data-tab="admin">Commissioner</button>
-  </div></nav>
 </header>
 
-<main>
-  <section id="t-team"></section>
-  <section id="t-league" class="hidden"></section>
-  <section id="t-draft" class="hidden"></section>
-  <section id="t-wire" class="hidden"></section>
-  <section id="t-trades" class="hidden"></section>
-  <section id="t-players" class="hidden"></section>
-  <section id="t-admin" class="hidden"></section>
-</main>
+<nav class="tabs"><div class="in" id="tabs">
+  <button data-tab="setup" aria-selected="true">Setup</button>
+  <button data-tab="draft">Draft room</button>
+  <button data-tab="rosters">Rosters</button>
+  <button data-tab="trades">Trades</button>
+  <button data-tab="waivers">Waiver wire</button>
+  <button data-tab="box">Box office</button>
+  <button data-tab="scores">Scoreboard</button>
+</div></nav>
+
+<div class="wrap">
+
+<section id="s-setup" class="on">
+  <div class="card">
+    <h2>Teams</h2>
+    <p class="note">Up to seven teams per league, and a league can run with fewer. Each team fills ten slots: two Action/Blockbuster, two Animation, two Comedy/Horror, two Drama/Musical, two Wild Card. Wild Card takes anything.</p>
+    <div class="grid2" id="setupLeagues"></div>
+    <div class="row" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)" id="addLeagueRow"></div>
+  </div>
+  <div class="card">
+    <h2>Start the draft</h2>
+    <p class="note">Shuffle sets a random order and rebuilds the snake. Starting a draft clears any picks already made in that league.</p>
+    <div class="row" id="startRow"></div>
+    <div id="feasibility"></div>
+  </div>
+</section>
+
+<section id="s-draft">
+  <div id="draftHead"></div>
+  <div class="grid2">
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <h2 style="font-size:17px">Available movies</h2>
+        <div class="row" style="margin:8px 0">
+          <input type="text" id="poolSearch" placeholder="Search title or studio" style="flex:1;min-width:150px">
+          <select id="poolCat" style="width:auto"></select>
+        </div>
+        <div class="pool" id="pool"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <h2 style="font-size:17px">Open slots</h2>
+        <div id="openSlots"></div>
+      </div>
+      <div class="card" style="margin-bottom:12px">
+        <h2 style="font-size:17px">Queue</h2>
+        <p class="note">Per team, used when that team autopicks.</p>
+        <div id="queue"></div>
+      </div>
+      <div class="card">
+        <h2 style="font-size:17px">Draft board</h2>
+        <div class="board" id="board"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="s-rosters">
+  <div class="card">
+    <h2>Rosters</h2>
+    <div class="row" id="rosterFilter" style="margin:10px 0"></div>
+    <div id="rosters"></div>
+  </div>
+</section>
+
+<section id="s-trades">
+  <div class="card">
+    <h2>Trade center</h2>
+    <p class="note">Within a league only, and even in count. Both sides are re-checked against the ten slots, so a swap that would leave a team with three animated movies and only two animation slots plus no spare Wild Card gets rejected.</p>
+    <div class="row" style="margin-bottom:12px">
+      <div><label class="f">League</label><select id="trLeague" style="width:auto"></select></div>
+      <div><label class="f">Team A</label><select id="trA" style="width:auto"></select></div>
+      <div><label class="f">Team B</label><select id="trB" style="width:auto"></select></div>
+    </div>
+    <div class="grid2" id="trSides"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="trDo">Confirm trade</button>
+      <span id="trMsg"></span>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Trade history</h2>
+    <div id="trHistory"></div>
+  </div>
+</section>
+
+<section id="s-waivers">
+  <div class="card">
+    <h2>Waiver wire</h2>
+    <p class="note">Every undrafted movie is claimable. A claim swaps one movie off the roster for one on the wire, and the claiming team drops to the bottom of the waiver order.</p>
+    <div class="row" style="margin-bottom:10px">
+      <div><label class="f">League</label><select id="wLeague" style="width:auto"></select></div>
+      <input type="text" id="wSearch" placeholder="Search the wire" style="flex:1;min-width:160px">
+    </div>
+    <div id="waiverOrder" class="note"></div>
+    <div class="pool" id="wire"></div>
+  </div>
+  <div class="card">
+    <h2>Add a movie to the pool</h2>
+    <p class="note">For anything missing from the slate — festival pickups, date changes, late additions.</p>
+    <div class="row">
+      <div style="flex:2;min-width:180px"><label class="f">Title</label><input type="text" id="nmTitle"></div>
+      <div style="flex:1;min-width:120px"><label class="f">Studio</label><input type="text" id="nmStudio"></div>
+      <div style="flex:1;min-width:110px"><label class="f">Release date</label><input type="text" id="nmDate" placeholder="Aug 13"></div>
+      <div style="min-width:160px"><label class="f">Category</label><select id="nmCat"></select></div>
+      <div style="min-width:160px"><label class="f">Leagues</label><select id="nmLeague"></select></div>
+      <div style="align-self:flex-end"><button class="btn" id="nmAdd">Add movie</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Claim history</h2>
+    <div id="wHistory"></div>
+  </div>
+</section>
+
+<section id="s-box">
+  <div class="card">
+    <h2>Auto-update from The Numbers</h2>
+    <p class="note">Grosses come off The Numbers' domestic chart through a small function on your own site, since a browser can't read the-numbers.com directly. Refreshes on page load, on demand, and optionally on a timer.</p>
+    <div class="row">
+      <div style="flex:2;min-width:230px"><label class="f">Feed</label><input type="text" id="syncUrl" placeholder="/.netlify/functions/grosses"></div>
+      <div style="min-width:92px"><label class="f">Season</label><input type="text" id="syncYear" placeholder="2027"></div>
+      <div style="min-width:235px"><label class="f">Chart</label><select id="syncChart">
+        <option value="released">Total gross, films released that year</option>
+        <option value="earned">Gross earned during that year</option>
+      </select></div>
+      <div style="align-self:flex-end" class="row">
+        <button class="btn" id="syncNow">Refresh grosses</button>
+        <label class="row" style="gap:6px;font-size:12.5px;color:var(--muted)"><input type="checkbox" id="syncAuto" style="width:auto"> Every 15 min</label>
+      </div>
+    </div>
+    <div id="syncStatus" class="note" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <h2>Domestic gross</h2>
+    <p class="note">Enter actual US domestic gross in millions as movies release. The sample numbers are invented placeholders for testing the scoring, not forecasts — overwrite them with real Box Office Mojo figures.</p>
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn ghost sm" id="loadSample">Fill with sample grosses</button>
+      <button class="btn ghost sm" id="clearGross">Clear all grosses</button>
+      <button class="btn ghost sm" id="clearLocks">Unlock typed values</button>
+      <label class="row" style="gap:6px;font-size:13px;color:var(--muted)"><input type="checkbox" id="onlyRostered" style="width:auto" checked> Drafted movies only</label>
+    </div>
+    <div class="pool" id="grossList"></div>
+  </div>
+</section>
+
+<section id="s-scores">
+  <div class="card">
+    <h2>Standings</h2>
+    <p class="note">Ranked on total domestic gross across all ten slots. Ties break on the team's single highest-grossing movie.</p>
+    <div class="row" id="scoreFilter" style="margin:10px 0"></div>
+    <div id="standings"></div>
+  </div>
+</section>
+
 </div>
 
+<footer>Chi Alpha Fantasy &middot; Box Office 2027 &middot; saved in this browser only</footer>
+
 <script>
-/* ============================================================
-   DATA LAYER — the only part that talks to storage.
-   To move to a real backend, reimplement load() and commit()
-   as fetch() calls and delete everything else in this block.
-   ============================================================ */
-const api = {
-  KEY: "ca27:league",
-  SESSION: "ca27:session",
-  async load(){
-    try{
-      const raw = localStorage.getItem(this.KEY);
-      if(raw){ const n = JSON.parse(raw); if(n && n.v) return n; }
-    }catch(e){}
-    return null;
-  },
-  async commit(state){
-    try{ localStorage.setItem(this.KEY, JSON.stringify(state)); return true; }
-    catch(e){ console.error("commit failed", e); return false; }
-  },
-  async getSession(){ try{ return localStorage.getItem(this.SESSION); }catch(e){ return null; } },
-  async setSession(id){
-    try{ id ? localStorage.setItem(this.SESSION, id) : localStorage.removeItem(this.SESSION); }catch(e){}
-  }
-};
+"use strict";
 
-/* ============================= seed ============================= */
-const CATS = ["Action / Blockbuster","Animation","Comedy / Horror","Drama / Musical","Wild Card"];
-const A="Action / Blockbuster", N="Animation", C="Comedy / Horror", D="Drama / Musical";
-const SEED = [
-  ["The Beekeeper 2","Amazon MGM","Jan 2027",A],["Children of Blood and Bone","Paramount","Jan 2027",A],
-  ["Animal Friends","Warner Bros.","Jan 2027",C],["The Rescue","—","Jan 2027",D],
-  ["Narnia: The Magician's Nephew","Netflix","2027",D],["The Nightingale","TriStar","Feb 12, 2027",D],
-  ["Ice Age: Boiling Point","20th Century","Feb 2027",N],["CoComelon: The Movie","—","Feb 2027",N],
-  ["Remain","—","Feb 2027",D],["Sonic the Hedgehog 4","Paramount","Mar 2027",A],
-  ["Godzilla x Kong: Supernova","Warner Bros.","Mar 2027",A],["The Resurrection of the Christ: Part One","Lionsgate","Mar 2027",D],
-  ["Wolf Creek: Legacy","—","Mar 2027",C],["Day Drinker","—","Mar 2027",A],
-  ["Spaceballs: The New One","Amazon MGM","Apr 2027",C],["F.A.S.T.","—","Apr 2027",A],
-  ["Avengers: Secret Wars","Disney / Marvel","May 7, 2027",A],["The Legend of Zelda","Sony","May 7, 2027",A],
-  ["Bad Fairies","Warner Bros.","May 21, 2027",N],["Star Wars: Starfighter","Disney","May 2027",A],
-  ["Paranormal Activity","Paramount","May 2027",C],["Beach Read","—","May 2027",D],
-  ["Gatto","Disney","Jun 18, 2027",N],["Spider-Man: Beyond the Spider-Verse","Sony","Jun 18, 2027",N],
-  ["Shrek 5","Universal","Jun 30, 2027",N],["How to Train Your Dragon 2 (live action)","Universal","Jun 2027",A],
-  ["Man of Tomorrow","Warner Bros. / DC","Jul 9, 2027",A],["Minecraft 2","Warner Bros.","Jul 23, 2027",A],
-  ["A Quiet Place Part III","Paramount","Jul 30, 2027",C],["Untitled Marvel film","Disney / Marvel","Jul 2027",A],
-  ["Bluey The Movie","Disney","Aug 6, 2027",N],["Miami Vice","Universal","Aug 2027",A],
-  ["TMNT: Mutant Mayhem 2","Paramount","Aug 2027",N],["Shiver","—","Aug 2027",C],
-  ["The Simpsons Movie 2","20th Century","Sep 3, 2027",N],["The Conjuring: First Communion","Warner Bros.","Sep 10, 2027",C],
-  ["The Mummy","Universal","Oct 2027",A],["Blair Witch (untitled)","Lionsgate","Oct 2027",C],
-  ["Frozen III","Disney","Nov 2027",N],["Gremlins 3","Warner Bros.","Nov 2027",C],
-  ["Margie Claus","Warner Bros.","Nov 2027",C],["Untitled Daniels event film","—","Nov 2027",D],
-  ["The Lord of the Rings: The Hunt for Gollum","Warner Bros.","Dec 2027",A],
-  ["Star Wars: New Jedi Order","Disney","Dec 17, 2027",A],["Murder, She Wrote","—","Dec 2027",C],
-  ["The Housemaid's Secret","—","Dec 2027",D],["The Angry Birds Movie 3","Sony","2027",N],
-  ["Oh, The Places You'll Go","Warner Bros.","2027",N]
+/* ---------- roster shape ---------- */
+var CATS = [
+  {id:"ACTION", label:"Action / Blockbuster", cap:2},
+  {id:"ANIM",   label:"Animation",            cap:2},
+  {id:"COMEDY", label:"Comedy / Horror",      cap:2},
+  {id:"DRAMA",  label:"Drama / Musical",      cap:2},
+  {id:"WILD",   label:"Wild Card",            cap:2}
 ];
-const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-3);
-const freshState = () => ({
-  v:3, season:"2027", cats:[...CATS], snake:true, pickSeconds:90,
-  members:[],
-  pool: SEED.map(([title,studio,date,cat]) => ({id:uid(),title,studio,date,cat,league:"any"})),
-  draft:{status:"pre", order:{l1:[],l2:[]}, picks:[], startedAt:null, lastPickAt:null},
-  claims:[], priority:{l1:[],l2:[]}, trades:[], gross:{}, feed:[]
-});
+var CAT_LABEL = {}, CAP = {};
+CATS.forEach(function(c){ CAT_LABEL[c.id] = c.label; CAP[c.id] = c.cap; });
+var SLOT_ROWS = [];
+CATS.forEach(function(c){ for(var i=1;i<=c.cap;i++) SLOT_ROWS.push({ id:c.id + "#" + i, cat:c.id, label:c.label, n:i }); });
+var ROSTER_SIZE = SLOT_ROWS.length;   /* 10 */
+var MAX_TEAMS = 7;
 
-/* ============================= state ============================= */
-let S = null, meId = null, tab = "team", busy = false, poller = null, ticker = null;
-let ui = { playersQ:"", playersCat:"", draftQ:"", draftCat:"", wireQ:"", standDiv:null,
-           tradeWith:"", tradeGive:[], tradeGet:[], queue:[] };
+function slotCat(slotId){ return slotId ? slotId.split("#")[0] : null; }
 
-const me = () => S.members.find(m => m.id === meId) || null;
-const member = id => S.members.find(m => m.id === id);
-const film = id => S.pool.find(f => f.id === id);
-const divMembers = d => S.members.filter(m => m.league === d);
-const isCommish = () => !!(me() && me().commish);
-const slotCats = () => S.cats;
+/* ---------- 2027 slate ----------
+   Titles and dates are the real announced wide-release calendar.
+   The number is an invented sample gross in $M, for testing the scoring only. */
+var SLATE = [
+  /* Action / Blockbuster */
+  ["Children of Blood and Bone","Paramount","Jan 15","ACTION",60],
+  ["The Beekeeper 2","Amazon MGM","Jan 15","ACTION",70],
+  ["The Rescue","Paramount","Jan 29","ACTION",45],
+  ["Sonic the Hedgehog 4","Paramount","Mar 19","ACTION",180],
+  ["Godzilla x Kong: Supernova","Warner Bros.","Mar 26","ACTION",190],
+  ["Day Drinker","Lionsgate","Mar 26","ACTION",55],
+  ["Panic Carefully","Warner Bros.","Apr 9","ACTION",50],
+  ["The Legend of Zelda","Sony","Apr 30","ACTION",265],
+  ["F.A.S.T.","Warner Bros.","May 14","ACTION",95],
+  ["Star Wars: Starfighter","Lucasfilm","May 28","ACTION",400],
+  ["John Rambo","Lionsgate","Jun 4","ACTION",55],
+  ["How to Train Your Dragon 2","Universal","Jun 11","ACTION",270],
+  ["Man of Tomorrow","Warner Bros.","Jul 9","ACTION",330],
+  ["A Minecraft Movie: Squared","Warner Bros.","Jul 23","ACTION",300],
+  ["Helldivers","Sony","Nov 10","ACTION",120],
+  ["Treasure Island","Sony","Nov 11","ACTION",95],
+  ["Gremlins 3","Warner Bros.","Nov 19","ACTION",100],
+  ["Avengers: Secret Wars","Marvel Studios","Dec 17","ACTION",620],
+  ["The Lord of the Rings: The Hunt for Gollum","Warner Bros.","Dec 17","ACTION",285],
+  ["Ocean's 11 prequel","Warner Bros.","TBD 2027","ACTION",85],
 
-async function sha(txt){
-  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
-  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join("");
+  /* Animation */
+  ["Cloud Girl","GKIDS","Jan 8","ANIM",25],
+  ["Tangles","20th Century","Jan 15","ANIM",30],
+  ["Witch on the Holy Night","Sony","Jan 29","ANIM",15],
+  ["The Angry Birds Movie 3","Paramount","Jan 29","ANIM",75],
+  ["Ice Age: Boiling Point","20th Century","Feb 5","ANIM",140],
+  ["CoComelon: The Movie","Universal","Feb 19","ANIM",55],
+  ["The Last Dinosaur","Aniventure","Apr 8","ANIM",60],
+  ["Not Alone","Universal / Illumination","Apr 16","ANIM",90],
+  ["Bad Fairies","Warner Bros.","May 21","ANIM",85],
+  ["Zac Power","Studio 100","Jun 4","ANIM",35],
+  ["Spider-Man: Beyond the Spider-Verse","Sony","Jun 18","ANIM",290],
+  ["Gatto","Pixar","Jun 18","ANIM",200],
+  ["Shrek 5","DreamWorks","Jun 30","ANIM",350],
+  ["The Bluey Movie","Disney","Aug 6","ANIM",175],
+  ["Teenage Mutant Ninja Turtles: Mutant Mayhem 2","Paramount","Aug 13","ANIM",110],
+  ["The Simpsons Movie 2","20th Century","Sep 3","ANIM",160],
+  ["Nico Bravo","Sony","Sep 24","ANIM",40],
+  ["PAW Patrol: The Dino Movie","Paramount","Sep 29","ANIM",65],
+  ["The Haunting of Hotel Transylvania","Sony","Oct 8","ANIM",70],
+  ["On the Edge","Cinesite","Oct 22","ANIM",30],
+  ["Frozen 3","Disney Animation","Nov 24","ANIM",480],
+  ["Buds","Sony Animation","Dec 22","ANIM",80],
+  ["Snoopy Unleashed","Apple","TBD 2027","ANIM",45],
+
+  /* Comedy / Horror */
+  ["River","Universal / Blumhouse","Jan 15","COMEDY",55],
+  ["Animal Friends","Warner Bros.","Jan 22","COMEDY",90],
+  ["Karoshi","Lionsgate","Feb 5","COMEDY",35],
+  ["The Comeback King","Universal","Feb 5","COMEDY",70],
+  ["The Revenge of La Llorona","Warner Bros.","Feb 26","COMEDY",45],
+  ["The Exorcist: Martyrs","Universal","Mar 12","COMEDY",80],
+  ["Boys for Life","Paramount","Apr 9","COMEDY",55],
+  ["Spaceballs: The New One","Amazon MGM","Apr 23","COMEDY",65],
+  ["Beach Read","20th Century","May 7","COMEDY",45],
+  ["Untitled Paranormal Activity","Paramount","May 21","COMEDY",40],
+  ["The Catch","Universal","May 21","COMEDY",50],
+  ["Skeletons","Sony","Jun 4","COMEDY",45],
+  ["Possession","Paramount","Jun 11","COMEDY",50],
+  ["A Quiet Place Part III","Paramount","Jul 30","COMEDY",125],
+  ["The Conjuring: First Communion","Warner Bros.","Sep 10","COMEDY",110],
+  ["Untitled Blair Witch","Lionsgate","Sep 24","COMEDY",40],
+  ["Sleepover","Universal","Oct 8","COMEDY",45],
+  ["Naughty","Universal","Nov 5","COMEDY",60],
+  ["Margie Claus","Warner Bros.","Nov 12","COMEDY",55],
+  ["24 Jump Street","Sony","Dec 10","COMEDY",90],
+
+  /* Drama / Musical */
+  ["Pendulum","Vertical","Jan 1","DRAMA",10],
+  ["The Liberation","Bleecker Street","Jan 8","DRAMA",8],
+  ["Billy Knight","Magenta Edge","Jan 8","DRAMA",5],
+  ["Bunker","Sony","Jan 15","DRAMA",12],
+  ["Lords of War","Vertical","Jan 22","DRAMA",15],
+  ["Remain","Warner Bros.","Feb 5","DRAMA",50],
+  ["Wife & Dog","Black Bear","Feb 19","DRAMA",10],
+  ["The Flood: End of Mankind","Iconic","Feb 26","DRAMA",20],
+  ["K-Pop: The Debut","Paramount","Feb 26","DRAMA",40],
+  ["The Chosen: Crucifixion","Amazon MGM","Mar 12","DRAMA",50],
+  ["The Nightingale","Sony / TriStar","Mar 19","DRAMA",60],
+  ["The Surgeon","Sony","Apr 2","DRAMA",40],
+  ["A Place in Hell","Neon","Apr 23","DRAMA",25],
+  ["The Comebacker","Sony","Jul 30","DRAMA",45],
+  ["Get Lite","Paramount","Aug 20","DRAMA",30],
+  ["The Great Beyond","Warner Bros.","Oct 1","DRAMA",60],
+  ["The Families Stone","20th Century","Nov 19","DRAMA",35],
+  ["The Housemaid's Secret","Lionsgate","Dec 17","DRAMA",55],
+  ["Snoop","Universal","TBD 2027","DRAMA",40],
+  ["Tomorrow, and Tomorrow, and Tomorrow","Paramount","TBD 2027","DRAMA",35],
+  ["The Hole","Orion","TBD 2027","DRAMA",20]
+];
+
+var ROSTER_L1 = ["AJ","Cecily","Daniel","Katie","Micah","Tizzle","Andrew"];
+var ROSTER_L2 = ["Pablo","Reuel","Josh","Dom","Tracy","Aarya","Megan"];
+
+/* ---------- state ---------- */
+var KEY = "ca27:v3";
+var S = null;
+var ui = { tab:"setup", rosterL:null, scoreL:"all", draftL:null, poolQ:"", poolCat:"", wireQ:"" };
+var MAX_LEAGUES = 8;
+
+function uid(p){ return p + "_" + Math.random().toString(36).slice(2,8); }
+
+function freshState(){
+  var films = SLATE.map(function(r,i){
+    return { id:"f"+i, title:r[0], studio:r[1], date:r[2], cat:r[3], sample:r[4], only:null };
+  });
+  function team(n){ return { id:uid("p"), name:n }; }
+  return {
+    v:3,
+    films: films,
+    gross: {},
+    leagues: [
+      newLeague("League 1", ROSTER_L1.map(team)),
+      newLeague("League 2", ROSTER_L2.map(team))
+    ],
+    trades: [],
+    claims: [],
+    manual: {},
+    sync: { url:"/.netlify/functions/grosses", year:"2027", chart:"released", auto:false, at:null, msg:"" }
+  };
 }
-function money(m){ return (m==null||isNaN(m)) ? "—" : "$" + Number(m).toLocaleString(undefined,{maximumFractionDigits:1}) + "M"; }
-function esc(s){ const d=document.createElement("div"); d.textContent = s==null?"":s; return d.innerHTML; }
-function ago(ts){
-  const s = Math.floor((Date.now()-ts)/1000);
-  if(s < 60) return s + "s ago";
-  if(s < 3600) return Math.floor(s/60) + "m ago";
-  if(s < 86400) return Math.floor(s/3600) + "h ago";
-  return Math.floor(s/86400) + "d ago";
+function newLeague(name, teams){
+  return { id:uid("lg"), name:name, teams:teams || [], order:[], picks:[], waivers:[], queue:{}, draft:null };
+}
+function addLeague(){
+  if(S.leagues.length >= MAX_LEAGUES) return null;
+  var lg = newLeague("League " + (S.leagues.length + 1), []);
+  S.leagues.push(lg);
+  save();
+  return lg;
+}
+function removeLeague(id){
+  if(S.leagues.length <= 1) return false;
+  S.leagues = S.leagues.filter(function(l){ return l.id !== id; });
+  /* a movie restricted to a league that no longer exists goes back to every league */
+  S.films.forEach(function(f){ if(f.only === id) f.only = null; });
+  S.trades = S.trades.filter(function(t){ return t.leagueId !== id; });
+  S.claims = S.claims.filter(function(c){ return c.leagueId !== id; });
+  save();
+  return true;
+}
+function leagueIndex(id){
+  for(var i=0;i<S.leagues.length;i++){ if(S.leagues[i].id === id) return i; }
+  return 0;
+}
+function leagueHue(id){ return "var(--lg" + (leagueIndex(id) % 8) + ")"; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ console.warn("save failed", e); } }
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return migrate(null);   /* first run on v3: pull a v2 save forward if one exists */
+    var n = JSON.parse(raw);
+    if(n && n.v === 3 && n.leagues) return n;
+    return migrate(n);
+  }catch(e){ return null; }
 }
 
-/* ======================= roster + slot logic ======================= */
-/* every owned movie, from the draft plus waivers plus trades, lives in picks */
-const roster = mid => S.draft.picks.filter(p => p.memberId === mid);
-const ownerOf = (movieId, div) => {
-  const p = S.draft.picks.find(x => x.movieId === movieId && member(x.memberId) && member(x.memberId).league === div);
-  return p ? member(p.memberId) : null;
-};
-const openSlots = mid => {
-  const used = roster(mid).map(p => p.slot);
-  return slotCats().filter(c => { const i = used.indexOf(c); if(i === -1) return true; used.splice(i,1); return false; });
-};
-/* can this exact set of movies be legally slotted? backtracking over small sets */
-function assignSlots(movies){
-  const slots = slotCats();
-  const out = new Array(movies.length).fill(null);
-  const taken = new Array(slots.length).fill(false);
+/* A v2 save had exactly two leagues and films tagged "both"/"l1"/"l2". */
+function migrate(n){
+  try{
+    var old = n || JSON.parse(localStorage.getItem("ca27:v2") || "null");
+    if(!old || old.v !== 2 || !old.leagues) return null;
+    old.v = 3;
+    (old.films || []).forEach(function(f){
+      f.only = (f.league && f.league !== "both") ? f.league : null;
+      delete f.league;
+    });
+    return old;
+  }catch(e){ return null; }
+}
+
+/* ---------- helpers ---------- */
+function L(id){ return S.leagues.filter(function(l){ return l.id === id; })[0]; }
+function film(id){ return S.films.filter(function(f){ return f.id === id; })[0]; }
+function teamName(lg, tid){ var t = lg.teams.filter(function(x){ return x.id === tid; })[0]; return t ? t.name : "—"; }
+function money(m){
+  if(m == null || m === "") return "—";
+  var n = Number(m);
+  if(!isFinite(n)) return "—";
+  return "$" + (n >= 1000 ? (n/1000).toFixed(2) + "B" : Math.round(n) + "M");
+}
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function catTag(cat){ return '<span class="cat ' + cat + '">' + esc(CAT_LABEL[cat] || cat) + '</span>'; }
+function openInLeague(f, leagueId){ return !f.only || f.only === leagueId; }
+function onlyTag(f){
+  if(!f.only) return "";
+  var lg = L(f.only);
+  if(!lg) return "";
+  return '<span class="pill only" style="--lc:' + leagueHue(lg.id) + '">' + esc(lg.name) + ' only</span>';
+}
+function takenIds(lg){ return lg.picks.map(function(p){ return p.filmId; }); }
+function rosterOf(lg, tid){ return lg.picks.filter(function(p){ return p.teamId === tid; }); }
+function flash(msg){
+  var el = document.createElement("div");
+  el.className = "flash"; el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(function(){ el.remove(); }, 2600);
+}
+
+/* Can this set of films fill the ten slots, two per category, Wild Card taking anything? */
+function assignSlots(films){
+  var used = {}; CATS.forEach(function(c){ used[c.id] = 0; });
+  var out = {};
+  /* place the pickiest first: a film can only sit in its own category or Wild Card */
+  var order = films.slice();
   function go(i){
-    if(i === movies.length) return true;
-    for(let s = 0; s < slots.length; s++){
-      if(taken[s]) continue;
-      if(slots[s] !== "Wild Card" && slots[s] !== movies[i].cat) continue;
-      taken[s] = true; out[i] = slots[s];
+    if(i === order.length) return true;
+    var f = order[i];
+    if(!f) return false;
+    var opts = f.cat === "WILD" ? ["WILD"] : [f.cat, "WILD"];
+    for(var k=0;k<opts.length;k++){
+      var c = opts[k];
+      if(used[c] >= CAP[c]) continue;
+      used[c]++;
+      out[f.id] = c + "#" + used[c];
       if(go(i+1)) return true;
-      taken[s] = false; out[i] = null;
+      used[c]--;
+      delete out[f.id];
     }
     return false;
   }
   return go(0) ? out : null;
 }
-function reslot(mid){
-  const picks = roster(mid);
-  const asg = assignSlots(picks.map(p => film(p.movieId)).filter(Boolean));
-  if(!asg) return false;
-  picks.forEach((p,i) => p.slot = asg[i]);
+
+/* ---------- gross sync ----------
+   The Numbers publishes US domestic grosses but sends no CORS headers, so a static page
+   can't read it: the browser blocks the request before any code runs. netlify/functions/
+   grosses.js does the read server-side and returns JSON. Their own JSON API
+   (api.the-numbers.com) needs a paid Numbers Pro subscription. */
+function feedUrl(){
+  var base = String(S.sync.url || "").trim();
+  if(!base) return null;
+  if(base.indexOf("?") > -1) return base;
+  return base + "?year=" + encodeURIComponent(S.sync.year || "2027") +
+    "&chart=" + encodeURIComponent(S.sync.chart || "released");
+}
+
+/* Two normalizations. The strict one keeps word order and drops a leading article.
+   The loose one drops every article anywhere, which is what rescues titles like
+   "Lord of the Rings, The: The Hunt for Gollum" out of The Numbers' URL slugs. */
+function normTitle(x){
+  return String(x || "").toLowerCase()
+    .replace(/\(\s*\d{4}[^)]*\)/g, " ")
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .replace(/^(the|a|an) /, "")
+    .replace(/ /g, "");
+}
+function normBare(x){
+  return String(x || "").toLowerCase()
+    .replace(/\(\s*\d{4}[^)]*\)/g, " ")
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .split(" ")
+    .filter(function(w){ return w && w !== "the" && w !== "a" && w !== "an"; })
+    .join("");
+}
+/* Grosses arrive as whole dollars. Anything over 10,000 is read as dollars, since no
+   film has grossed ten thousand million domestically. */
+function parseMoney(v){
+  var t = String(v == null ? "" : v).trim();
+  if(!t) return null;
+  if(/^#?\s*(n\/?a|na|tbd|tba|pending|-|–|—)\s*$/i.test(t)) return null;
+  t = t.replace(/[$,\s]/g, "");
+  var mult = 1;
+  if(/[bB]$/.test(t)){ mult = 1000; t = t.slice(0,-1); }
+  else if(/[mM]$/.test(t)){ t = t.slice(0,-1); }
+  else if(/[kK]$/.test(t)){ mult = 0.001; t = t.slice(0,-1); }
+  var n = parseFloat(t);
+  if(!isFinite(n) || n < 0) return null;
+  n = n * mult;
+  if(mult === 1 && n >= 10000) n = n / 1e6;
+  return n;
+}
+/* Two films in the pool that normalize alike can't be told apart, so neither matches
+   rather than guessing and crediting the wrong team. */
+function buildIndexes(){
+  var strict = {}, loose = {};
+  S.films.forEach(function(f){
+    var a = normTitle(f.title);
+    if(a) strict[a] = (a in strict) ? null : f.id;
+    var b = normBare(f.title);
+    if(b) loose[b] = (b in loose) ? null : f.id;
+  });
+  return { strict:strict, loose:loose };
+}
+function matchFilm(idx, row){
+  var names = [row.title, row.displayTitle].filter(Boolean);
+  var i, k;
+  for(i=0;i<names.length;i++){ k = normTitle(names[i]); if(k && idx.strict[k]) return idx.strict[k]; }
+  for(i=0;i<names.length;i++){ k = normBare(names[i]);  if(k && idx.loose[k])  return idx.loose[k]; }
+  for(i=0;i<names.length;i++){
+    k = normTitle(names[i]);
+    if(k && (k in idx.strict) && idx.strict[k] === null) return "ambiguous";
+  }
+  return null;
+}
+function applyRows(rows){
+  var idx = buildIndexes();
+  var rep = { updated:0, same:0, locked:[], unmatched:[], blank:0, ambiguous:[] };
+  rows.forEach(function(row){
+    var hit = matchFilm(idx, row);
+    if(hit === "ambiguous"){ rep.ambiguous.push(row.title); return; }
+    if(!hit){ rep.unmatched.push(row.title); return; }
+    var val = parseMoney(row.gross);
+    if(val === null){ rep.blank++; return; }
+    if(S.manual[hit]){ rep.locked.push(film(hit).title); return; }
+    if(S.gross[hit] != null && Math.abs(Number(S.gross[hit]) - val) < 0.005){ rep.same++; return; }
+    S.gross[hit] = val;
+    rep.updated++;
+  });
+  return rep;
+}
+/* How many drafted films the chart still has nothing for: either unreleased, or below
+   the top 100 the chart publishes. */
+function missingFromChart(){
+  var ids = {}, n = 0;
+  S.leagues.forEach(function(lg){ lg.picks.forEach(function(p){ ids[p.filmId] = true; }); });
+  Object.keys(ids).forEach(function(id){ if(S.gross[id] == null) n++; });
+  return n;
+}
+function syncSummary(rep, count){
+  var bits = [];
+  bits.push("Read " + count + " films off the chart");
+  bits.push(rep.updated + (rep.updated === 1 ? " gross updated" : " grosses updated"));
+  if(rep.same) bits.push(rep.same + " unchanged");
+  if(rep.locked.length) bits.push(rep.locked.length + " left alone because you typed over them");
+  if(rep.ambiguous.length) bits.push(rep.ambiguous.length + " ambiguous");
+  var miss = missingFromChart();
+  if(miss) bits.push(miss + " drafted " + (miss === 1 ? "film has" : "films have") + " nothing on the chart yet");
+  return bits.join(" · ") + ".";
+}
+var syncing = false, syncTimer = null;
+function syncNow(quiet){
+  if(syncing) return;
+  var url = feedUrl();
+  if(!url){ S.sync.msg = "Set the feed address first."; renderSyncStatus(); return; }
+  syncing = true;
+  S.sync.msg = "Reading The Numbers…";
+  renderSyncStatus();
+  fetch(url, { cache:"no-store" }).then(function(res){
+    return res.text().then(function(body){ return { ok:res.ok, status:res.status, body:body }; });
+  }).then(function(r){
+    var data;
+    try{ data = JSON.parse(r.body); }
+    catch(e){
+      throw new Error(r.status === 404
+        ? "the feed returned 404, so the function isn't deployed at that path"
+        : "the feed returned something that isn't JSON");
+    }
+    if(!r.ok || data.ok === false) throw new Error(data.error || ("HTTP " + r.status));
+    var rows = data.movies || [];
+    if(!rows.length){
+      S.sync.at = Date.now();
+      S.sync.msg = data.note || "The chart has no rows yet.";
+      save(); render();
+      if(!quiet) flash("Nothing on the chart yet.");
+      return;
+    }
+    var rep = applyRows(rows);
+    S.sync.at = Date.now();
+    S.sync.src = data.source || "";
+    S.sync.msg = syncSummary(rep, data.count || rows.length);
+    save(); render();
+    if(!quiet) flash(rep.updated + " grosses updated from The Numbers.");
+  }).catch(function(e){
+    S.sync.msg = "Couldn't read the feed — " + (e && e.message ? e.message : "the request failed") + ".";
+    renderSyncStatus();
+    if(!quiet) flash("Refresh failed.");
+  }).then(function(){ syncing = false; });
+}
+function setAutoSync(on){
+  S.sync.auto = !!on;
+  if(syncTimer){ clearInterval(syncTimer); syncTimer = null; }
+  if(on) syncTimer = setInterval(function(){ syncNow(true); }, 15 * 60 * 1000);
+  save();
+}
+
+/* ---------- draft ---------- */
+function buildSnake(lg){
+  var seq = [];
+  for(var r=0;r<ROSTER_SIZE;r++){
+    var row = lg.order.slice();
+    if(r % 2 === 1) row.reverse();
+    row.forEach(function(tid){ seq.push(tid); });
+  }
+  return seq;
+}
+function startDraft(lg){
+  lg.order = lg.teams.map(function(t){ return t.id; });
+  lg.picks = [];
+  lg.queue = {};
+  lg.draft = { seq: buildSnake(lg), at: 0, done:false };
+  lg.waivers = lg.order.slice().reverse();
+  save();
+}
+function onClock(lg){
+  if(!lg.draft || lg.draft.done) return null;
+  return lg.draft.seq[lg.draft.at] || null;
+}
+function fits(lg, tid, f){
+  var roster = rosterOf(lg, tid).map(function(p){ return film(p.filmId); });
+  if(roster.length + 1 > ROSTER_SIZE) return false;
+  if(!assignSlots(roster.concat([f]))) return false;
+  return !strands(lg, tid, f);
+}
+
+/* A Wild Card can hold anything, so a run on one category (usually Action, which owns
+   the blockbusters) can drain the titles other teams still need for their dedicated
+   slots. Every category must keep back enough films to cover what the league still
+   owes it, or the draft dead-ends with somebody unable to fill a slot. */
+function strands(lg, tid, f){
+  var supply = {}, need = {};
+  CATS.forEach(function(c){ supply[c.id] = 0; need[c.id] = 0; });
+  var total = 0;
+  availableFilms(lg).forEach(function(a){
+    if(a.id === f.id) return;
+    supply[a.cat] = (supply[a.cat] || 0) + 1;
+    total++;
+  });
+  var slotsLeft = 0;
+  lg.teams.forEach(function(t){
+    var held = rosterOf(lg, t.id).length + (t.id === tid ? 1 : 0);
+    slotsLeft += ROSTER_SIZE - held;
+    CATS.forEach(function(c){
+      if(c.id === "WILD") return;
+      var open = dedicatedOpen(lg, t.id, c.id);
+      /* the pick itself takes one of this team's own-category slots when one is open */
+      if(t.id === tid && f.cat === c.id && open > 0) open--;
+      need[c.id] += open;
+    });
+  });
+  if(total < slotsLeft) return true;
+  for(var i=0;i<CATS.length;i++){
+    var c = CATS[i].id;
+    if(c === "WILD") continue;
+    if(supply[c] < need[c]) return true;
+  }
+  return false;
+}
+/* How many of a team's own-category slots are still open (Wild Card excluded). */
+function dedicatedOpen(lg, tid, cat){
+  if(cat === "WILD") return 0;
+  var held = rosterOf(lg, tid).filter(function(p){ return slotCat(p.slot) === cat; }).length;
+  return CAP[cat] - held;
+}
+function reslot(lg, tid){
+  var picks = rosterOf(lg, tid);
+  var map = assignSlots(picks.map(function(p){ return film(p.filmId); }));
+  picks.forEach(function(p){ p.slot = map ? map[p.filmId] : null; });
+}
+function makePick(lg, tid, filmId){
+  var f = film(filmId);
+  if(!f) return "Movie not found.";
+  if(takenIds(lg).indexOf(filmId) > -1) return "Already drafted in this league.";
+  if(!openInLeague(f, lg.id)) return "Not available in " + lg.name + ".";
+  if(!assignSlots(rosterOf(lg,tid).map(function(p){ return film(p.filmId); }).concat([f])))
+    return teamName(lg,tid) + " has no " + CAT_LABEL[f.cat] + " or Wild Card slot left.";
+  if(strands(lg, tid, f))
+    return "Taking " + f.title + " here would leave the league short of " + CAT_LABEL[f.cat] +
+      " titles for slots other teams still have to fill. Add more to the pool, or pick from another category.";
+  var round = Math.floor(lg.draft.at / lg.order.length) + 1;
+  lg.picks.push({ teamId:tid, filmId:filmId, round:round, overall:lg.draft.at + 1, via:"draft" });
+  reslot(lg, tid);
+  lg.draft.at++;
+  if(lg.draft.at >= lg.draft.seq.length) lg.draft.done = true;
+  Object.keys(lg.queue).forEach(function(k){
+    lg.queue[k] = (lg.queue[k] || []).filter(function(x){ return x !== filmId; });
+  });
+  save();
+  return null;
+}
+function undoPick(lg){
+  if(!lg.draft || !lg.picks.length) return;
+  var last = lg.picks.pop();
+  lg.draft.at = Math.max(0, lg.draft.at - 1);
+  lg.draft.done = false;
+  reslot(lg, last.teamId);
+  save();
+}
+function availableFilms(lg){
+  var taken = takenIds(lg);
+  return S.films.filter(function(f){ return taken.indexOf(f.id) < 0 && openInLeague(f, lg.id); });
+}
+function autoPick(lg){
+  var tid = onClock(lg);
+  if(!tid) return false;
+  var q = (lg.queue[tid] || []).slice();
+  var taken = takenIds(lg);
+  var pickId = null;
+  for(var i=0;i<q.length;i++){
+    var f = film(q[i]);
+    if(f && taken.indexOf(f.id) < 0 && openInLeague(f, lg.id) && fits(lg, tid, f)){ pickId = f.id; break; }
+  }
+  if(!pickId){
+    var pool = availableFilms(lg).filter(function(f){ return fits(lg, tid, f); });
+    pool.sort(function(a,b){ return b.sample - a.sample; });
+    /* Fill a dedicated category slot before spending a Wild Card. Burning both Wild Cards
+       on blockbusters early can leave a team needing a category the pool has run out of. */
+    var needed = pool.filter(function(f){ return dedicatedOpen(lg, tid, f.cat) > 0; });
+    if(needed.length) pickId = needed[0].id;
+    else if(pool.length) pickId = pool[0].id;
+  }
+  if(!pickId){ flash("No legal pick left for " + teamName(lg,tid) + " — the pool is short in a category."); return false; }
+  var err = makePick(lg, tid, pickId);
+  if(err){ flash(err); return false; }
   return true;
 }
-function wouldFit(mid, addIds, dropIds){
-  const keep = roster(mid).filter(p => !dropIds.includes(p.movieId)).map(p => film(p.movieId));
-  const inc = addIds.map(film);
-  const all = keep.concat(inc).filter(Boolean);
-  if(all.length > slotCats().length) return false;
-  return !!assignSlots(all);
-}
-function slotFor(mid, f){
-  const open = openSlots(mid);
-  if(open.includes(f.cat)) return f.cat;
-  if(open.includes("Wild Card")) return "Wild Card";
-  return null;
-}
-function standings(div){
-  return divMembers(div).map(m => {
-    const g = roster(m.id).map(p => Number(S.gross[p.movieId])||0).sort((a,b)=>b-a);
-    return { m, total:g.reduce((a,b)=>a+b,0), top:g[0]||0, second:g[1]||0,
-             slot: divMembers(div).findIndex(x => x.id === m.id) };
-  }).sort((a,b) => b.total-a.total || b.top-a.top || b.second-a.second || a.slot-b.slot);
+function autoDraftRest(lg){
+  var guard = 0;
+  while(onClock(lg) && guard++ < 400){ if(!autoPick(lg)) break; }
 }
 
-/* ============================= draft ============================= */
-function draftOrder(div){
-  const base = S.draft.order[div] || [];
-  const out = [];
-  for(let r = 0; r < slotCats().length; r++){
-    const row = (S.snake && r%2===1) ? [...base].reverse() : base;
-    row.forEach(id => out.push({ memberId:id, round:r+1 }));
-  }
-  return out;
+/* ---------- teams ---------- */
+function addTeam(lg){
+  if(lg.teams.length >= MAX_TEAMS) return;
+  lg.teams.push({ id:uid("p"), name:"Team " + (lg.teams.length + 1) });
+  lg.order = lg.teams.map(function(t){ return t.id; });
+  lg.waivers = lg.order.slice().reverse();
+  if(lg.draft && !lg.draft.done) startDraft(lg);
+  save();
 }
-const draftedIn = (div, movieId) => !!ownerOf(movieId, div);
-function onClock(div){
-  if(S.draft.status !== "live") return null;
-  const made = S.draft.picks.filter(p => member(p.memberId) && member(p.memberId).league === div && p.via === "draft").length;
-  return draftOrder(div)[made] || null;
-}
-function secondsLeft(){
-  if(S.draft.status !== "live" || !S.draft.lastPickAt) return S.pickSeconds;
-  return Math.max(0, S.pickSeconds - Math.floor((Date.now() - S.draft.lastPickAt)/1000));
+function removeTeam(lg, tid){
+  lg.teams = lg.teams.filter(function(t){ return t.id !== tid; });
+  lg.picks = lg.picks.filter(function(p){ return p.teamId !== tid; });
+  delete lg.queue[tid];
+  lg.order = lg.teams.map(function(t){ return t.id; });
+  lg.waivers = lg.waivers.filter(function(x){ return x !== tid; });
+  if(lg.draft && !lg.draft.done) startDraft(lg);
+  save();
 }
 
-/* ============================= mutations ============================= */
-function log(text){ S.feed.unshift({ ts: Date.now(), text }); S.feed = S.feed.slice(0,120); }
-async function act(fn){
-  busy = true;
-  const r = fn();
-  await api.commit(S);
+/* ---------- scoring ---------- */
+function teamTotal(lg, tid){
+  var rs = rosterOf(lg, tid), total = 0, top = 0, counted = 0;
+  rs.forEach(function(p){
+    var g = S.gross[p.filmId];
+    if(g != null && g !== ""){ total += Number(g); counted++; if(Number(g) > top) top = Number(g); }
+  });
+  return { total:total, top:top, counted:counted, size:rs.length };
+}
+function standings(lg){
+  return lg.teams.map(function(t){
+    var s = teamTotal(lg, t.id);
+    return { team:t, total:s.total, top:s.top, counted:s.counted, size:s.size };
+  }).sort(function(a,b){ return (b.total - a.total) || (b.top - a.top); });
+}
+
+/* ---------- render ---------- */
+function go(tab){
+  ui.tab = tab;
+  Array.prototype.forEach.call(document.querySelectorAll("#tabs button"), function(b){
+    b.setAttribute("aria-selected", b.dataset.tab === tab ? "true" : "false");
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("section"), function(s){
+    s.classList.toggle("on", s.id === "s-" + tab);
+  });
   render();
-  setTimeout(() => busy = false, 500);
-  return r;
 }
-function doPick(movieId){
-  const div = me().league, slot = onClock(div);
-  if(!slot) return "The draft isn't live.";
-  if(slot.memberId !== meId && !isCommish()) return "Not your pick.";
-  const f = film(movieId);
-  if(!f) return "No such movie.";
-  if(draftedIn(div, movieId)) return "Already drafted in this league.";
-  if(f.league !== "any" && f.league !== div) return "Restricted to the other league.";
-  const s = slotFor(slot.memberId, f);
-  if(!s) return "No open slot for " + f.cat + ".";
-  S.draft.picks.push({ id:uid(), movieId, memberId:slot.memberId, slot:s, round:slot.round, via:"draft", ts:Date.now() });
-  S.draft.lastPickAt = Date.now();
-  log("<b>" + member(slot.memberId).team + "</b> drafted " + f.title + " (round " + slot.round + ")");
-  ui.queue = ui.queue.filter(q => q !== movieId);
-  if(!onClock(div) && !onClock(div === "l1" ? "l2" : "l1")){
-    S.draft.status = "done";
-    log("<b>The draft is complete.</b>");
-  }
-  return null;
-}
-function submitClaim(addId, dropId){
-  const f = film(addId);
-  if(!f) return "No such movie.";
-  if(ownerOf(addId, me().league)) return "Someone in your league owns that already.";
-  if(f.league !== "any" && f.league !== me().league) return "Restricted to the other league.";
-  const drops = dropId ? [dropId] : [];
-  if(!wouldFit(meId, [addId], drops)) return "That wouldn't slot — pick a drop in a compatible category.";
-  S.claims.push({ id:uid(), memberId:meId, addId, dropId: dropId||null, ts:Date.now(), status:"pending" });
-  log("<b>" + me().team + "</b> put in a claim for " + f.title);
-  return null;
-}
-function processWaivers(){
-  let ran = 0;
-  ["l1","l2"].forEach(div => {
-    let pri = (S.priority[div] && S.priority[div].length) ? [...S.priority[div]] : divMembers(div).map(m=>m.id);
-    pri = pri.filter(id => member(id) && member(id).league === div);
-    divMembers(div).forEach(m => { if(!pri.includes(m.id)) pri.push(m.id); });
-    const winners = [];
-    pri.forEach(mid => {
-      const mine = S.claims.filter(c => c.memberId === mid && c.status === "pending");
-      for(const c of mine){
-        const f = film(c.addId);
-        if(!f || ownerOf(c.addId, div)){ c.status = "failed"; c.why = "taken"; continue; }
-        if(!wouldFit(mid, [c.addId], c.dropId ? [c.dropId] : [])){ c.status = "failed"; c.why = "no slot"; continue; }
-        if(c.dropId) S.draft.picks = S.draft.picks.filter(p => !(p.memberId === mid && p.movieId === c.dropId));
-        S.draft.picks.push({ id:uid(), movieId:c.addId, memberId:mid, slot:f.cat, via:"waiver", ts:Date.now() });
-        reslot(mid);
-        c.status = "won";
-        winners.push(mid); ran++;
-        log("<b>" + member(mid).team + "</b> claimed " + f.title +
-            (c.dropId && film(c.dropId) ? ", dropped " + film(c.dropId).title : ""));
-        S.claims.filter(x => x.memberId === mid && x.status === "pending").forEach(x => { x.status = "failed"; x.why = "used claim"; });
-        break;
-      }
-    });
-    S.priority[div] = pri.filter(id => !winners.includes(id)).concat(winners);
-  });
-  log("<b>Waivers processed.</b> " + ran + " claim" + (ran===1?"":"s") + " granted.");
-  return ran;
-}
-function proposeTrade(toId, give, get){
-  if(!toId || !give.length || !get.length) return "Pick at least one movie on each side.";
-  const to = member(toId);
-  if(to.league !== me().league) return "Trades stay inside one league.";
-  if(!wouldFit(meId, get, give)) return "Your roster wouldn't slot after that trade.";
-  if(!wouldFit(toId, give, get)) return "Their roster wouldn't slot after that trade.";
-  S.trades.push({ id:uid(), from:meId, to:toId, give:[...give], get:[...get], status:"pending", ts:Date.now() });
-  log("<b>" + me().team + "</b> offered a trade to " + to.team);
-  return null;
-}
-function resolveTrade(id, accept){
-  const t = S.trades.find(x => x.id === id);
-  if(!t || t.status !== "pending") return "That offer is gone.";
-  if(!accept){
-    t.status = (t.from === meId) ? "canceled" : "rejected";
-    log("<b>" + me().team + "</b> " + t.status + " a trade");
-    return null;
-  }
-  if(t.to !== meId && !isCommish()) return "Only the other side can accept.";
-  if(!wouldFit(t.from, t.get, t.give) || !wouldFit(t.to, t.give, t.get)){
-    t.status = "failed"; return "Rosters have changed — that trade no longer slots.";
-  }
-  const move = (movieIds, fromId, toId) => movieIds.forEach(mid => {
-    const p = S.draft.picks.find(x => x.memberId === fromId && x.movieId === mid);
-    if(p){ p.memberId = toId; p.via = "trade"; }
-  });
-  move(t.give, t.from, t.to);
-  move(t.get, t.to, t.from);
-  reslot(t.from); reslot(t.to);
-  t.status = "accepted";
-  log("<b>Trade accepted:</b> " + member(t.from).team + " and " + member(t.to).team);
-  return null;
-}
-
-/* ============================= render ============================= */
 function render(){
-  if(!meId){ document.getElementById("gate").classList.remove("hidden"); document.getElementById("app").classList.add("hidden"); renderGate(); return; }
-  document.getElementById("gate").classList.add("hidden");
-  document.getElementById("app").classList.remove("hidden");
-  const m = me();
-  document.getElementById("meBox").innerHTML =
-    "<b>" + esc(m.team) + "</b> · " + esc(m.name) + " · " + (m.league === "l1" ? "League 1" : "League 2") +
-    (m.commish ? ' <span class="pill">commissioner</span>' : "");
-  document.querySelectorAll(".nav button").forEach(b => {
-    b.setAttribute("aria-selected", b.dataset.tab === tab ? "true":"false");
-    if(b.dataset.tab === "admin") b.classList.toggle("hidden", !isCommish());
-  });
-  ["team","league","draft","wire","trades","players","admin"].forEach(t =>
-    document.getElementById("t-"+t).classList.toggle("hidden", t !== tab));
-  ({team:vTeam, league:vLeague, draft:vDraft, wire:vWire, trades:vTrades, players:vPlayers, admin:vAdmin})[tab]();
-}
-function renderGate(){
-  const sel = document.getElementById("whoSel");
-  sel.innerHTML = S && S.members.length
-    ? S.members.map(m => '<option value="'+m.id+'">'+esc(m.name)+" — "+esc(m.team)+"</option>").join("")
-    : '<option value="">No teams yet — create one</option>';
+  renderSetup(); renderDraft(); renderRosters(); renderTrades(); renderWaivers(); renderGross(); renderStandings();
+  renderSyncStatus();
 }
 
-function vTeam(){
-  const m = me(), r = roster(m.id);
-  const total = r.reduce((a,p) => a + (Number(S.gross[p.movieId])||0), 0);
-  const st = standings(m.league);
-  const rank = st.findIndex(x => x.m.id === m.id) + 1;
-  const bySlot = {};
-  r.forEach(p => { (bySlot[p.slot] = bySlot[p.slot] || []).push(p); });
-  let rows = "";
-  slotCats().forEach(c => {
-    const list = bySlot[c] || [];
-    const p = list.shift();
-    bySlot[c] = list;
-    const f = p ? film(p.movieId) : null;
-    rows += "<tr><td class='slot'>" + esc(c) + "</td>" +
-      (f ? "<td><b>" + esc(f.title) + "</b><div style='color:var(--muted);font-size:12px'>" + esc(f.studio) + " · " + esc(f.date) + " · " + esc(f.cat) + "</div></td>" +
-           "<td class='num gross'>" + money(S.gross[f.id]) + "</td>" +
-           "<td class='num'><span class='pill'>" + esc(p.via) + "</span></td>"
-         : "<td colspan='3' style='color:var(--muted)'>Empty</td>") + "</tr>";
-  });
-  document.getElementById("t-team").innerHTML = `
-  <div class="cols"><div class="stack">
-    <div class="card"><header><h2>${esc(m.team)}</h2><span class="spacer"></span>
-      <span class="pill ${m.league}">${m.league === "l1" ? "League 1" : "League 2"}</span></header>
-      <div class="body" style="padding:0">
-        <table><thead><tr><th>Slot</th><th>Movie</th><th class="num">Domestic</th><th class="num">Acquired</th></tr></thead>
-        <tbody>${rows}</tbody>
-        <tfoot><tr><th></th><th>Total</th><th class="num gross" style="font-size:16px">${money(total)}</th><th class="num">${rank ? "#" + rank : ""}</th></tr></tfoot></table>
-      </div></div>
-  </div>
-  <div class="card"><header><h2>League activity</h2></header><div class="body">
-    <div class="feed">${S.feed.length ? S.feed.map(f =>
-      "<div>" + f.text + "<time>" + ago(f.ts) + "</time></div>").join("") : '<div class="empty">Nothing yet.</div>'}</div>
-  </div></div></div>`;
+/* setup */
+function renderSetup(){
+  document.getElementById("setupLeagues").innerHTML = S.leagues.map(function(lg){
+    var rows = lg.teams.map(function(t,i){
+      return '<tr><td style="width:26px;color:var(--muted)">' + (i+1) + '</td>' +
+        '<td><input type="text" data-tname="' + lg.id + '|' + t.id + '" value="' + esc(t.name) + '"></td>' +
+        '<td style="width:34px"><button class="btn x" data-rmteam="' + lg.id + '|' + t.id + '" title="Remove team">✕</button></td></tr>';
+    }).join("") || '<tr><td class="empty">No teams yet.</td></tr>';
+    return '<div class="lgcard" style="--lc:' + leagueHue(lg.id) + '">' +
+      '<div class="row" style="margin-bottom:6px">' +
+      '<span class="lgdot"></span>' +
+      '<input type="text" data-lgname="' + lg.id + '" value="' + esc(lg.name) + '" style="flex:1;min-width:120px;font-family:Roboto Condensed,Arial,sans-serif;font-weight:700;font-size:16px;text-transform:uppercase">' +
+      '<span class="badge">' + lg.teams.length + '/' + MAX_TEAMS + '</span>' +
+      '<button class="btn x" data-rmleague="' + lg.id + '" title="Remove league"' + (S.leagues.length <= 1 ? ' disabled' : '') + '>✕</button>' +
+      '</div>' +
+      '<table>' + rows + '</table>' +
+      '<div class="row" style="margin-top:8px">' +
+      '<button class="btn ghost sm" data-addteam="' + lg.id + '"' + (lg.teams.length >= MAX_TEAMS ? ' disabled' : '') + '>Add team</button>' +
+      '<button class="btn ghost sm" data-shuffle="' + lg.id + '"' + (lg.teams.length < 2 ? ' disabled' : '') + '>Shuffle order</button></div>' +
+      '<p class="note" style="margin-top:8px">Pick order: ' + esc(lg.order.map(function(tid,i){ return (i+1) + ". " + teamName(lg,tid); }).join("  ·  ") || "—") + '</p></div>';
+  }).join("");
+  document.getElementById("addLeagueRow").innerHTML =
+    '<button class="btn ghost" id="addLeague"' + (S.leagues.length >= MAX_LEAGUES ? ' disabled' : '') + '>Add league</button>' +
+    '<span class="badge">' + S.leagues.length + ' of ' + MAX_LEAGUES + ' leagues. Each drafts from the same movie pool, independently.</span>';
+
+  document.getElementById("startRow").innerHTML = S.leagues.map(function(lg){
+    var st = lg.draft ? (lg.draft.done ? "complete" : "pick " + (lg.draft.at+1) + " of " + lg.draft.seq.length) : "not started";
+    return '<button class="btn" data-start="' + lg.id + '">Start ' + esc(lg.name) + ' draft</button>' +
+      '<span class="badge" style="margin-right:14px">' + esc(lg.name) + ': ' + st + '</span>';
+  }).join("");
+
+  document.getElementById("feasibility").innerHTML = S.leagues.map(function(lg){
+    var n = lg.teams.length;
+    var pool = availableFilms(lg).concat(lg.picks.map(function(p){ return film(p.filmId); })).filter(Boolean);
+    var short = CATS.filter(function(c){ return c.id !== "WILD"; }).map(function(c){
+      var have = pool.filter(function(f){ return f.cat === c.id; }).length;
+      var need = n * c.cap;
+      return have < need ? c.label + " (" + have + " of " + need + ")" : null;
+    }).filter(Boolean);
+    var total = pool.length, needTotal = n * ROSTER_SIZE;
+    var msgs = [];
+    if(total < needTotal) msgs.push("pool has " + total + " movies but " + n + " teams need " + needTotal);
+    if(short.length) msgs.push("short on " + short.join(", "));
+    var tight = CATS.filter(function(c){ return c.id !== "WILD"; }).map(function(c){
+      var have = pool.filter(function(f){ return f.cat === c.id; }).length;
+      return have < n * (c.cap + 1) ? c.label : null;
+    }).filter(Boolean);
+    return msgs.length
+      ? '<p class="bad">' + esc(lg.name) + ': ' + esc(msgs.join("; ")) + '. Add movies on the waiver tab or drop a team.</p>'
+      : '<p class="ok">' + esc(lg.name) + ': ' + n + (n === 1 ? ' team · ' : ' teams · ') + needTotal + ' picks · ' + total + ' movies available.' +
+          (tight.length ? ' Thin on ' + esc(tight.join(" and ")) + ' once Wild Cards are spent, so late picks there may be held back.' : ' Every category has room to spare.') + '</p>';
+  }).join("");
 }
 
-function vLeague(){
-  const div = ui.standDiv || me().league;
-  const st = standings(div);
-  document.getElementById("t-league").innerHTML = `
-  <div class="cols even"><div class="card">
-    <header><h2>Standings</h2><span class="spacer"></span>
-      <span class="segs">
-        <button data-div="l1" aria-pressed="${div==="l1"}">League 1</button>
-        <button data-div="l2" aria-pressed="${div==="l2"}">League 2</button>
-      </span></header>
-    <div class="body" style="padding:0">
-      <table><thead><tr><th class="pos"></th><th>Team</th><th class="num">Top film</th><th class="num">Domestic</th></tr></thead><tbody>
-      ${st.length ? st.map((r,i) => {
-        const tie = i && st[i-1].total === r.total && r.total > 0;
-        return "<tr class='" + (r.m.id === meId ? "mine" : "") + "'><td class='pos'>" + (i+1) + "</td>" +
-          "<td><b>" + esc(r.m.team) + "</b><div style='color:var(--muted);font-size:12px'>" + esc(r.m.name) +
-          (tie ? " · tie broken on top film" : "") + "</div></td>" +
-          "<td class='num'>" + money(r.top) + "</td><td class='num gross'>" + money(r.total) + "</td></tr>";
-      }).join("") : '<tr><td class="empty" colspan="4">No teams in this league yet.</td></tr>'}
-      </tbody></table></div></div>
-    <div class="card"><header><h2>Waiver priority</h2></header><div class="body">
-      <p>Lowest number claims first. Winning a claim drops you to the back.</p>
-      <table><tbody>${
-        (S.priority[div] && S.priority[div].length ? S.priority[div] : divMembers(div).map(m=>m.id))
-        .filter(id => member(id)).map((id,i) =>
-          "<tr><td class='pos'>" + (i+1) + "</td><td>" + esc(member(id).team) + "</td></tr>").join("")
-        || '<tr><td class="empty">No teams yet.</td></tr>'}</tbody></table>
-    </div></div></div>`;
-  document.querySelectorAll("#t-league [data-div]").forEach(b =>
-    b.onclick = () => { ui.standDiv = b.dataset.div; render(); });
+/* draft */
+function renderDraft(){
+  var lg = S.leagues.filter(function(l){ return l.draft && !l.draft.done; })[0] || L(ui.draftL) || S.leagues[0];
+  ui.draftL = lg.id;
+  var tid = onClock(lg);
+  var head = document.getElementById("draftHead");
+
+  if(!lg.draft){
+    head.innerHTML = '<div class="card"><h2>No draft running</h2><p class="note">Start one from Setup. If both leagues are drafting, the unfinished one shows here.</p></div>';
+  } else if(lg.draft.done){
+    head.innerHTML = '<div class="clock"><div><div class="eyebrow">Draft complete</div>' +
+      '<div class="who">' + esc(lg.name) + '</div>' +
+      '<div class="meta">' + lg.picks.length + ' picks made. Roster changes now go through trades and the waiver wire.</div></div>' +
+      '<div style="margin-left:auto"><button class="btn ghost sm" data-undo="' + lg.id + '">Undo last pick</button></div></div>';
+  } else {
+    var r = Math.floor(lg.draft.at / lg.order.length) + 1;
+    var pos = (lg.draft.at % lg.order.length) + 1;
+    head.innerHTML = '<div class="clock">' +
+      '<div><div class="eyebrow">On the clock</div>' +
+      '<div class="who">' + esc(teamName(lg,tid)) + '</div>' +
+      '<div class="meta">' + esc(lg.name) + ' &middot; round ' + r + ' of ' + ROSTER_SIZE + ', pick ' + pos +
+      ' &middot; overall ' + (lg.draft.at+1) + ' of ' + lg.draft.seq.length + '</div></div>' +
+      '<div style="margin-left:auto" class="row">' +
+      '<button class="btn sm" data-auto="' + lg.id + '">Autopick</button>' +
+      '<button class="btn ghost sm" data-autorest="' + lg.id + '">Autodraft the rest</button>' +
+      '<button class="btn ghost sm" data-undo="' + lg.id + '">Undo last pick</button></div></div>';
+  }
+
+  var catSel = document.getElementById("poolCat");
+  if(!catSel.options.length){
+    catSel.innerHTML = '<option value="">All categories</option>' +
+      CATS.filter(function(c){ return c.id !== "WILD"; }).map(function(c){
+        return '<option value="' + c.id + '">' + c.label + '</option>';
+      }).join("");
+  }
+
+  document.getElementById("openSlots").innerHTML = tid ? openSlotsHtml(lg, tid)
+    : '<p class="empty">Open slots show for whichever team is on the clock.</p>';
+
+  var q = ui.poolQ.toLowerCase();
+  var list = availableFilms(lg).filter(function(f){
+    if(ui.poolCat && f.cat !== ui.poolCat) return false;
+    if(!q) return true;
+    return (f.title + " " + f.studio).toLowerCase().indexOf(q) > -1;
+  }).sort(function(a,b){ return b.sample - a.sample; });
+
+  document.getElementById("pool").innerHTML = list.length ? '<table><thead><tr>' +
+    '<th>Movie</th><th>Release</th><th class="num">Sample</th><th></th></tr></thead><tbody>' +
+    list.map(function(f){
+      var ok = tid && fits(lg, tid, f);
+      return '<tr><td><strong>' + esc(f.title) + '</strong><br>' + catTag(f.cat) + ' ' + onlyTag(f) +
+        '<br><span class="badge">' + esc(f.studio) + '</span></td>' +
+        '<td class="badge">' + esc(f.date) + '</td>' +
+        '<td class="num est">' + money(f.sample) + '</td>' +
+        '<td style="white-space:nowrap">' +
+        (tid ? '<button class="btn sm" data-pick="' + f.id + '"' + (ok ? '' : ' disabled title="No slot open for it, or the pool cannot spare it"') + '>Draft</button> ' : '') +
+        '<button class="btn ghost sm" data-queue="' + f.id + '">+ Queue</button></td></tr>';
+    }).join("") + '</tbody></table>' : '<p class="empty" style="padding:12px">No movies match that search.</p>';
+
+  var qlist = tid ? (lg.queue[tid] || []) : [];
+  document.getElementById("queue").innerHTML = tid
+    ? (qlist.length ? qlist.map(function(fid,i){
+        var f = film(fid); if(!f) return "";
+        return '<div class="q"><span style="color:var(--muted);width:18px">' + (i+1) + '</span><span style="flex:1">' + esc(f.title) + '</span>' +
+          '<button class="btn x" data-dequeue="' + fid + '">✕</button></div>';
+      }).join("") : '<p class="empty">Nothing queued for ' + esc(teamName(lg,tid)) + '.</p>')
+    : '<p class="empty">Queue opens when a draft is running.</p>';
+
+  document.getElementById("board").innerHTML = boardHtml(lg, tid);
+}
+function openSlotsHtml(lg, tid){
+  var rs = rosterOf(lg, tid);
+  return '<div class="slotgrid">' + SLOT_ROWS.map(function(sr){
+    var p = rs.filter(function(x){ return x.slot === sr.id; })[0];
+    var f = p ? film(p.filmId) : null;
+    return '<div class="slotbox' + (p ? '' : ' open') + '">' + catTag(sr.cat) +
+      '<span style="flex:1">' + (f ? esc(f.title) : "open") + '</span></div>';
+  }).join("") + '</div>';
+}
+function boardHtml(lg, onClockTid){
+  if(!lg.order.length) return '<p class="empty" style="padding:12px">No teams in this league.</p>';
+  var head = '<tr><th>Slot</th>' + lg.order.map(function(tid){
+    return '<th' + (tid === onClockTid ? ' style="color:var(--text)"' : '') + '>' + esc(teamName(lg,tid)) + '</th>';
+  }).join("") + '</tr>';
+  var body = SLOT_ROWS.map(function(sr){
+    return '<tr><td class="rowlab" style="--cc:var(--c' + sr.cat + ')">' + catTag(sr.cat) + '</td>' +
+      lg.order.map(function(tid){
+        var p = rosterOf(lg,tid).filter(function(x){ return x.slot === sr.id; })[0];
+        var live = tid === onClockTid ? ' class="live"' : '';
+        if(!p) return '<td' + live + '><span class="slot">—</span></td>';
+        var f = film(p.filmId);
+        return '<td' + live + '><span class="mv">' + esc(f ? f.title : "?") + '</span>' +
+          '<span class="slot">' + (p.via === "draft" ? "R" + p.round : p.via) + '</span></td>';
+      }).join("") + '</tr>';
+  }).join("");
+  return '<table><thead>' + head + '</thead><tbody>' + body + '</tbody></table>';
 }
 
-function vDraft(){
-  const div = me().league, el = document.getElementById("t-draft");
-  if(S.draft.status === "pre"){
-    el.innerHTML = `<div class="card"><header><h2>Draft</h2></header><div class="body">
-      <p>The draft hasn't started. ${isCommish() ? "Set the order and start it from the commissioner tab." : "Your commissioner will start it."}</p></div></div>`;
+/* rosters */
+function renderRosters(){
+  document.getElementById("rosterFilter").innerHTML = S.leagues.map(function(lg){
+    return '<button class="btn ' + (ui.rosterL === lg.id ? '' : 'ghost ') + 'sm" data-rl="' + lg.id + '">' + esc(lg.name) + '</button>';
+  }).join("");
+  var lg = L(ui.rosterL);
+  document.getElementById("rosters").innerHTML = lg.teams.length ? lg.teams.map(function(t){
+    var s = teamTotal(lg, t.id);
+    var rs = rosterOf(lg, t.id);
+    var rows = SLOT_ROWS.map(function(sr){
+      var p = rs.filter(function(x){ return x.slot === sr.id; })[0];
+      if(!p) return '<tr><td style="width:160px">' + catTag(sr.cat) + '</td><td class="badge">open</td><td class="num">—</td></tr>';
+      var f = film(p.filmId), g = S.gross[p.filmId];
+      return '<tr><td style="width:160px">' + catTag(sr.cat) + '</td>' +
+        '<td>' + esc(f ? f.title : "?") + ' <span class="badge">' + esc(f ? f.date : "") + '</span></td>' +
+        '<td class="num ' + (g != null && g !== "" ? 'money' : 'badge') + '">' + money(g) + '</td></tr>';
+    }).join("");
+    return '<div class="card" style="background:var(--panel)"><div class="row"><h3 style="font-size:17px">' + esc(t.name) + '</h3>' +
+      '<span class="badge">' + rs.length + ' of ' + ROSTER_SIZE + ' filled</span>' +
+      '<span style="margin-left:auto" class="money">' + money(s.total) + '</span></div>' +
+      '<table style="margin-top:6px">' + rows + '</table></div>';
+  }).join("") : '<p class="empty">No teams in this league yet. Add them on the Setup tab.</p>';
+}
+
+/* trades */
+function renderTrades(){
+  var lg = fillLeagueSelect("trLeague");
+  if(lg.teams.length < 2){
+    document.getElementById("trSides").innerHTML = '<p class="empty">' + esc(lg.name) + ' needs at least two teams to trade.</p>';
     return;
   }
-  const slot = onClock(div);
-  const sec = secondsLeft();
-  const myTurn = slot && (slot.memberId === meId || isCommish());
-  const q = ui.draftQ.toLowerCase(), cat = ui.draftCat;
-  const avail = S.pool.filter(f => !draftedIn(div, f.id) && (f.league === "any" || f.league === div))
-    .filter(f => f.title.toLowerCase().includes(q) && (!cat || f.cat === cat));
-  const madeAll = draftOrder(div);
-  const picks = S.draft.picks.filter(p => p.via === "draft" && member(p.memberId) && member(p.memberId).league === div);
+  fillTeamSelect("trA", lg, 0);
+  fillTeamSelect("trB", lg, 1);
+  var a = document.getElementById("trA").value, b = document.getElementById("trB").value;
+  document.getElementById("trSides").innerHTML = [a,b].map(function(tid, i){
+    var rs = rosterOf(lg, tid);
+    return '<div><h3 style="font-size:16px;margin-bottom:6px">' + esc(teamName(lg,tid)) + ' sends</h3>' +
+      (rs.length ? rs.map(function(p){
+        var f = film(p.filmId);
+        return '<label class="q" style="cursor:pointer"><input type="checkbox" data-side="' + (i ? "b" : "a") + '" value="' + p.filmId + '" style="width:auto">' +
+          '<span style="flex:1">' + esc(f ? f.title : "?") + '</span>' + catTag(f ? f.cat : "WILD") + '</label>';
+      }).join("") : '<p class="empty">No movies yet.</p>') + '</div>';
+  }).join("");
 
-  el.innerHTML = `
-  <div class="clock">
-    ${slot ? `<div><div class="sub">Round ${slot.round} · pick ${picks.length+1} of ${madeAll.length}</div>
-      <div class="who">${esc(member(slot.memberId).team)}</div>
-      <div class="sub">${esc(member(slot.memberId).name)}${slot.memberId===meId?" · that's you":""}</div></div>
-      <span class="spacer"></span>
-      <div class="timer ${sec<=15?"low":""}" id="tmr">${String(Math.floor(sec/60))}:${String(sec%60).padStart(2,"0")}</div>`
-    : `<div><div class="who">Draft complete</div><div class="sub">All ${madeAll.length} picks are in.</div></div>`}
-  </div>
-  <div class="cols" style="margin-top:18px"><div class="card">
-    <header><h2>Available</h2><span class="spacer"></span><span class="pill">${avail.length} left</span></header>
-    <div class="body">
-      <div class="tools">
-        <input type="text" id="dq" placeholder="Search" value="${esc(ui.draftQ)}" autocomplete="off">
-        <select id="dc"><option value="">All categories</option>${
-          slotCats().filter(c=>c!=="Wild Card").map(c =>
-            '<option'+(cat===c?" selected":"")+">"+esc(c)+"</option>").join("")}</select>
-      </div>
-      ${!myTurn && slot ? '<p class="note">Waiting on ' + esc(member(slot.memberId).team) + '.</p>' : ""}
-      <div class="list"><table><thead><tr><th>Movie</th><th>Category</th><th>Release</th><th></th></tr></thead><tbody>
-      ${avail.length ? avail.map(f => {
-        const fit = slot ? slotFor(slot.memberId, f) : null;
-        return "<tr><td><b>" + esc(f.title) + "</b><div style='color:var(--muted);font-size:12px'>" + esc(f.studio) + "</div></td>" +
-          "<td style='font-size:12.5px;color:var(--muted)'>" + esc(f.cat) + "</td>" +
-          "<td style='font-size:12.5px;color:var(--muted)'>" + esc(f.date) + "</td>" +
-          "<td class='num' style='white-space:nowrap'>" +
-          "<button class='mini' data-q='" + f.id + "' title='Queue'>+</button> " +
-          "<button class='btn q' data-pick='" + f.id + "'" + (myTurn && fit ? "" : " disabled") + ">Draft</button></td></tr>";
-      }).join("") : '<tr><td class="empty" colspan="4">Nothing available.</td></tr>'}
-      </tbody></table></div>
-    </div></div>
-    <div class="stack">
-      <div class="card"><header><h2>My queue</h2></header><div class="body" style="padding:0">
-        <table><tbody>${ui.queue.filter(id=>film(id)&&!draftedIn(div,id)).map((id,i) =>
-          "<tr><td class='pos'>" + (i+1) + "</td><td>" + esc(film(id).title) + "</td>" +
-          "<td class='num'><button class='btn q' data-pick='" + id + "'" + (myTurn && slot && slotFor(slot.memberId, film(id)) ? "" : " disabled") + ">Draft</button>" +
-          " <button class='mini' data-unq='" + id + "'>&times;</button></td></tr>").join("")
-          || '<tr><td class="empty">Queue is empty. Use + to add.</td></tr>'}</tbody></table>
-      </div></div>
-      <div class="card"><header><h2>Recent picks</h2></header><div class="body" style="padding:0">
-        <table><tbody>${[...picks].reverse().slice(0,14).map(p =>
-          "<tr><td class='pos'>" + p.round + "</td><td>" + esc(member(p.memberId).team) + "</td>" +
-          "<td>" + esc((film(p.movieId)||{}).title) + "</td></tr>").join("")
-          || '<tr><td class="empty">No picks yet.</td></tr>'}</tbody></table>
-      </div></div>
-    </div>
-  </div>`;
-  document.getElementById("dq").oninput = e => { ui.draftQ = e.target.value; render(); document.getElementById("dq").focus(); };
-  document.getElementById("dc").onchange = e => { ui.draftCat = e.target.value; render(); };
-  el.querySelectorAll("[data-pick]").forEach(b => b.onclick = async () => {
-    const err = await act(() => doPick(b.dataset.pick)); if(err) alert(err);
+  document.getElementById("trHistory").innerHTML = S.trades.length ? S.trades.slice().reverse().map(function(t, i){
+    return '<div class="q"><span style="flex:1">' + esc(t.text) + '</span>' +
+      (i === 0 ? '<button class="btn ghost sm" id="trUndo">Undo</button>' : '') + '</div>';
+  }).join("") : '<p class="empty">No trades yet.</p>';
+}
+function fillLeagueSelect(id){
+  var el = document.getElementById(id);
+  var sig = S.leagues.map(function(l){ return l.id + ":" + l.name; }).join("|");
+  if(el.dataset.sig !== sig){
+    var keep = el.value;
+    el.innerHTML = S.leagues.map(function(l){ return '<option value="' + l.id + '">' + esc(l.name) + '</option>'; }).join("");
+    el.dataset.sig = sig;
+    el.value = S.leagues.some(function(l){ return l.id === keep; }) ? keep : S.leagues[0].id;
+  }
+  return L(el.value) || S.leagues[0];
+}
+function fillTeamSelect(id, lg, offset){
+  var el = document.getElementById(id), keep = el.value;
+  var stillThere = lg.teams.some(function(t){ return t.id === keep; });
+  if(el.dataset.lg !== lg.id || el.options.length !== lg.teams.length || !stillThere){
+    el.innerHTML = lg.teams.map(function(t){ return '<option value="' + t.id + '">' + esc(t.name) + '</option>'; }).join("");
+    el.dataset.lg = lg.id;
+    el.value = lg.teams[offset % lg.teams.length].id;
+  }
+}
+function checked(side){
+  return Array.prototype.map.call(
+    document.querySelectorAll('#trSides input[data-side="' + side + '"]:checked'),
+    function(i){ return i.value; }
+  );
+}
+function doTrade(){
+  var lg = L(document.getElementById("trLeague").value);
+  var a = document.getElementById("trA").value, b = document.getElementById("trB").value;
+  var msg = document.getElementById("trMsg");
+  if(a === b){ msg.className = "bad"; msg.textContent = "Pick two different teams."; return; }
+  var sa = checked("a"), sb = checked("b");
+  if(!sa.length && !sb.length){ msg.className = "bad"; msg.textContent = "Select at least one movie on each side."; return; }
+  if(sa.length !== sb.length){ msg.className = "bad"; msg.textContent = "Trades must be even — " + sa.length + " for " + sb.length + " does not work."; return; }
+
+  var aFilms = rosterOf(lg,a).map(function(p){ return p.filmId; }).filter(function(id){ return sa.indexOf(id) < 0; }).concat(sb);
+  var bFilms = rosterOf(lg,b).map(function(p){ return p.filmId; }).filter(function(id){ return sb.indexOf(id) < 0; }).concat(sa);
+  if(!assignSlots(aFilms.map(film))){ msg.className = "bad"; msg.textContent = teamName(lg,a) + " could not fit those into the ten slots."; return; }
+  if(!assignSlots(bFilms.map(film))){ msg.className = "bad"; msg.textContent = teamName(lg,b) + " could not fit those into the ten slots."; return; }
+
+  var before = JSON.stringify(lg.picks);
+  lg.picks.forEach(function(p){
+    if(p.teamId === a && sa.indexOf(p.filmId) > -1){ p.teamId = b; p.via = "trade"; }
+    else if(p.teamId === b && sb.indexOf(p.filmId) > -1){ p.teamId = a; p.via = "trade"; }
   });
-  el.querySelectorAll("[data-q]").forEach(b => b.onclick = () => {
-    if(!ui.queue.includes(b.dataset.q)) ui.queue.push(b.dataset.q); render();
+  reslot(lg, a); reslot(lg, b);
+  S.trades.push({
+    leagueId: lg.id, before: before,
+    text: teamName(lg,a) + " ⇄ " + teamName(lg,b) + ": " +
+      sa.map(function(id){ var f = film(id); return f ? f.title : "?"; }).join(", ") + " for " +
+      sb.map(function(id){ var f = film(id); return f ? f.title : "?"; }).join(", ")
   });
-  el.querySelectorAll("[data-unq]").forEach(b => b.onclick = () => {
-    ui.queue = ui.queue.filter(x => x !== b.dataset.unq); render();
-  });
+  save();
+  msg.className = "ok"; msg.textContent = "Trade complete.";
+  render(); flash("Trade complete.");
+}
+function undoTrade(){
+  var t = S.trades.pop();
+  if(!t) return;
+  L(t.leagueId).picks = JSON.parse(t.before);
+  save(); render(); flash("Trade reversed.");
 }
 
-function vWire(){
-  const div = me().league, q = ui.wireQ.toLowerCase();
-  const free = S.pool.filter(f => !ownerOf(f.id, div) && (f.league === "any" || f.league === div))
-    .filter(f => f.title.toLowerCase().includes(q));
-  const mine = roster(meId);
-  const myClaims = S.claims.filter(c => c.memberId === meId).slice(-12).reverse();
-  document.getElementById("t-wire").innerHTML = `
-  <div class="cols"><div class="card">
-    <header><h2>Waiver wire</h2><span class="spacer"></span><span class="pill">${free.length} unowned</span></header>
-    <div class="body">
-      <p>Claims don't go through right away. They're processed in priority order, so two people can chase the same movie.</p>
-      <div class="tools"><input type="text" id="wq" placeholder="Search unowned movies" value="${esc(ui.wireQ)}" autocomplete="off"></div>
-      <div class="list"><table><thead><tr><th>Movie</th><th>Category</th><th>Release</th><th></th></tr></thead><tbody>
-      ${free.length ? free.map(f =>
-        "<tr><td><b>" + esc(f.title) + "</b><div style='color:var(--muted);font-size:12px'>" + esc(f.studio) + "</div></td>" +
-        "<td style='font-size:12.5px;color:var(--muted)'>" + esc(f.cat) + "</td>" +
-        "<td style='font-size:12.5px;color:var(--muted)'>" + esc(f.date) + "</td>" +
-        "<td class='num'><button class='btn q' data-claim='" + f.id + "'>Claim</button></td></tr>").join("")
-        : '<tr><td class="empty" colspan="4">Nothing unowned matches.</td></tr>'}
-      </tbody></table></div>
-    </div></div>
-    <div class="stack">
-      <div class="card"><header><h2>Pending claims</h2></header><div class="body" style="padding:0">
-        <table><tbody>${myClaims.length ? myClaims.map(c =>
-          "<tr><td>" + esc((film(c.addId)||{}).title) + (c.dropId ? "<div style='color:var(--muted);font-size:12px'>drop " + esc((film(c.dropId)||{}).title) + "</div>" : "") + "</td>" +
-          "<td class='num'><span class='pill " + (c.status==="won"?"open":"") + "'>" + esc(c.status + (c.why ? " · " + c.why : "")) + "</span>" +
-          (c.status === "pending" ? " <button class='mini' data-unclaim='" + c.id + "'>&times;</button>" : "") + "</td></tr>").join("")
-          : '<tr><td class="empty">No claims.</td></tr>'}</tbody></table>
-      </div></div>
-      <div class="card"><header><h2>My roster</h2></header><div class="body" style="padding:0">
-        <table><tbody>${mine.map(p =>
-          "<tr><td class='slot'>" + esc(p.slot) + "</td><td>" + esc((film(p.movieId)||{}).title) + "</td></tr>").join("")
-          || '<tr><td class="empty">Empty.</td></tr>'}</tbody></table>
-      </div></div>
-    </div></div>`;
-  document.getElementById("wq").oninput = e => { ui.wireQ = e.target.value; render(); document.getElementById("wq").focus(); };
-  document.querySelectorAll("#t-wire [data-claim]").forEach(b => b.onclick = () => openClaim(b.dataset.claim));
-  document.querySelectorAll("#t-wire [data-unclaim]").forEach(b => b.onclick = () => act(() => {
-    S.claims = S.claims.filter(c => c.id !== b.dataset.unclaim);
-  }));
-}
-function openClaim(addId){
-  const f = film(addId), mine = roster(meId);
-  const opts = mine.map(p => (film(p.movieId)||{}).title + " [" + p.slot + "]");
-  const needDrop = !wouldFit(meId, [addId], []);
-  let dropId = null;
-  if(needDrop || mine.length >= slotCats().length){
-    const pick = prompt("Claim " + f.title + " (" + f.cat + ")\n\nDrop which movie? Enter a number:\n" +
-      opts.map((t,i) => (i+1) + ". " + t).join("\n"));
-    if(pick === null) return;
-    const i = parseInt(pick) - 1;
-    if(isNaN(i) || i < 0 || i >= mine.length) return alert("That wasn't one of the numbers.");
-    dropId = mine[i].movieId;
-  } else if(!confirm("Claim " + f.title + " into an open slot?")) return;
-  act(() => submitClaim(addId, dropId)).then(err => { if(err) alert(err); });
-}
+/* waivers */
+function renderWaivers(){
+  var lg = fillLeagueSelect("wLeague");
+  var catSel = document.getElementById("nmCat");
+  if(!catSel.options.length){
+    catSel.innerHTML = CATS.filter(function(c){ return c.id !== "WILD"; })
+      .map(function(c){ return '<option value="' + c.id + '">' + c.label + '</option>'; }).join("");
+  }
+  var lsel = document.getElementById("nmLeague");
+  var lsig = S.leagues.map(function(l){ return l.id + ":" + l.name; }).join("|");
+  if(lsel.dataset.sig !== lsig){
+    var keepL = lsel.value;
+    lsel.innerHTML = '<option value="">Every league</option>' +
+      S.leagues.map(function(l){ return '<option value="' + l.id + '">' + esc(l.name) + ' only</option>'; }).join("");
+    lsel.dataset.sig = lsig;
+    if(keepL && S.leagues.some(function(l){ return l.id === keepL; })) lsel.value = keepL;
+  }
+  document.getElementById("waiverOrder").innerHTML = lg.waivers.length
+    ? "Waiver order: " + lg.waivers.map(function(tid,i){ return (i+1) + ". " + esc(teamName(lg,tid)); }).join("  ·  ")
+    : "Waiver order is set when the draft starts (reverse of the pick order).";
 
-function vTrades(){
-  const div = me().league;
-  const others = divMembers(div).filter(m => m.id !== meId);
-  const withId = ui.tradeWith && others.some(o => o.id === ui.tradeWith) ? ui.tradeWith : (others[0] ? others[0].id : "");
-  ui.tradeWith = withId;
-  const mine = roster(meId), theirs = withId ? roster(withId) : [];
-  const open = S.trades.filter(t => t.status === "pending" && (t.from === meId || t.to === meId));
-  const past = S.trades.filter(t => t.status !== "pending" &&
-    (member(t.from) && member(t.from).league === div)).slice(-10).reverse();
-  const line = (p, chosen, key) =>
-    "<label class='chk'><input type='checkbox' data-" + key + "='" + p.movieId + "'" +
-    (chosen.includes(p.movieId) ? " checked" : "") + "><span>" + esc((film(p.movieId)||{}).title) +
-    " <em style='font-style:normal;color:var(--muted)'>" + esc(p.slot) + " · " + money(S.gross[p.movieId]) + "</em></span></label>";
-  document.getElementById("t-trades").innerHTML = `
-  <div class="cols even">
-    <div class="card"><header><h2>Propose a trade</h2></header><div class="body">
-      ${others.length ? `
-      <label class="f"><span>Trade with</span><select id="twith">${
-        others.map(o => '<option value="'+o.id+'"'+(o.id===withId?" selected":"")+">"+esc(o.team)+" — "+esc(o.name)+"</option>").join("")}</select></label>
-      <div class="row" style="align-items:flex-start">
-        <div><span style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">You send</span>
-          <div class="scroller">${mine.map(p => line(p, ui.tradeGive, "give")).join("") || '<div class="empty">Empty roster.</div>'}</div></div>
-        <div><span style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">You get</span>
-          <div class="scroller">${theirs.map(p => line(p, ui.tradeGet, "get")).join("") || '<div class="empty">Empty roster.</div>'}</div></div>
-      </div>
-      <button class="btn wide" id="sendTrade" style="margin-top:12px">Send offer</button>
-      <p class="note" style="margin-top:12px">Both rosters have to still fit the category slots after the swap, so a Drama for an Animation only works if one side has a Wild Card free.</p>`
-      : '<p>No other teams in your league yet.</p>'}
-    </div></div>
-    <div class="stack">
-      <div class="card"><header><h2>Open offers</h2></header><div class="body">
-        ${open.length ? open.map(t => {
-          const inbound = t.to === meId, other = member(inbound ? t.from : t.to);
-          return `<div class="trade">
-            <div class="hd"><b>${inbound ? "From" : "To"} ${esc(other.team)}</b><span class="pill">${ago(t.ts)}</span></div>
-            <div class="side"><em>${inbound ? "You get" : "You send"}:</em> ${t.give.map(id => esc((film(id)||{}).title)).join(", ")}</div>
-            <div class="side"><em>${inbound ? "You send" : "You get"}:</em> ${t.get.map(id => esc((film(id)||{}).title)).join(", ")}</div>
-            <div class="row" style="margin-top:8px">
-              ${inbound ? '<button class="btn go sh" data-yes="'+t.id+'">Accept</button>' : ""}
-              <button class="btn q sh" data-no="${t.id}">${inbound ? "Reject" : "Cancel"}</button>
-            </div></div>`;
-        }).join("") : '<div class="empty">No open offers.</div>'}
-      </div></div>
-      <div class="card"><header><h2>Trade history</h2></header><div class="body" style="padding:0">
-        <table><tbody>${past.length ? past.map(t =>
-          "<tr><td>" + esc(member(t.from).team) + " &harr; " + esc((member(t.to)||{}).team) + "</td>" +
-          "<td class='num'><span class='pill'>" + esc(t.status) + "</span></td></tr>").join("")
-          : '<tr><td class="empty">Nothing yet.</td></tr>'}</tbody></table>
-      </div></div>
-    </div></div>`;
-  const sel = document.getElementById("twith");
-  if(sel) sel.onchange = e => { ui.tradeWith = e.target.value; ui.tradeGet = []; render(); };
-  document.querySelectorAll("#t-trades [data-give]").forEach(c => c.onchange = () => {
-    const id = c.dataset.give;
-    ui.tradeGive = c.checked ? [...ui.tradeGive, id] : ui.tradeGive.filter(x => x !== id);
+  var q = ui.wireQ.toLowerCase();
+  var list = availableFilms(lg).filter(function(f){
+    return !q || (f.title + " " + f.studio).toLowerCase().indexOf(q) > -1;
+  }).sort(function(a,b){ return b.sample - a.sample; });
+  var eligible = lg.teams.filter(function(t){ return rosterOf(lg, t.id).length > 0; });
+
+  document.getElementById("wire").innerHTML = list.length ? '<table><thead><tr><th>Movie</th><th>Release</th><th class="num">Sample</th><th>Claim for</th></tr></thead><tbody>' +
+    list.map(function(f){
+      return '<tr><td><strong>' + esc(f.title) + '</strong><br>' + catTag(f.cat) + ' ' + onlyTag(f) + '</td>' +
+        '<td class="badge">' + esc(f.date) + '</td><td class="num est">' + money(f.sample) + '</td>' +
+        '<td><select data-claimteam="' + f.id + '" style="width:auto">' +
+          (eligible.length ? eligible.map(function(t){ return '<option value="' + t.id + '">' + esc(t.name) + '</option>'; }).join("") : '<option value="">no rosters yet</option>') +
+        '</select> <select data-claimdrop="' + f.id + '" style="width:auto"></select> ' +
+        '<button class="btn sm" data-claim="' + f.id + '"' + (eligible.length ? '' : ' disabled') + '>Claim</button></td></tr>';
+    }).join("") + '</tbody></table>' : '<p class="empty" style="padding:12px">Nothing on the wire.</p>';
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-claimteam]"), function(sel){
+    syncDrop(lg, sel.dataset.claimteam);
   });
-  document.querySelectorAll("#t-trades [data-get]").forEach(c => c.onchange = () => {
-    const id = c.dataset.get;
-    ui.tradeGet = c.checked ? [...ui.tradeGet, id] : ui.tradeGet.filter(x => x !== id);
+
+  document.getElementById("wHistory").innerHTML = S.claims.length
+    ? S.claims.slice().reverse().map(function(c){ return '<div class="q"><span>' + esc(c.text) + '</span></div>'; }).join("")
+    : '<p class="empty">No claims yet.</p>';
+}
+function syncDrop(lg, filmId){
+  var tsel = document.querySelector('[data-claimteam="' + filmId + '"]');
+  var dsel = document.querySelector('[data-claimdrop="' + filmId + '"]');
+  if(!tsel || !dsel) return;
+  var rs = rosterOf(lg, tsel.value);
+  dsel.innerHTML = rs.length
+    ? '<option value="">drop…</option>' + rs.map(function(p){
+        var f = film(p.filmId);
+        return '<option value="' + p.filmId + '">drop ' + esc(f ? f.title : "?") + '</option>';
+      }).join("")
+    : '<option value="">roster empty</option>';
+}
+function doClaim(filmId){
+  var lg = L(document.getElementById("wLeague").value) || S.leagues[0];
+  var tsel = document.querySelector('[data-claimteam="' + filmId + '"]');
+  var dsel = document.querySelector('[data-claimdrop="' + filmId + '"]');
+  var tid = tsel ? tsel.value : "";
+  var dropId = dsel ? dsel.value : "";
+  var f = film(filmId);
+  if(!tid || !f){ flash("Pick a team first."); return; }
+  if(!openInLeague(f, lg.id)){ flash(f.title + " is not available in " + lg.name + "."); return; }
+  var rs = rosterOf(lg, tid);
+  if(rs.length >= ROSTER_SIZE && !dropId){ flash("Roster is full — choose a movie to drop."); return; }
+  var after = rs.map(function(p){ return p.filmId; }).filter(function(id){ return id !== dropId; }).concat([filmId]);
+  if(!assignSlots(after.map(film))){ flash("That claim leaves " + teamName(lg,tid) + " with no slot for " + f.title + "."); return; }
+
+  if(dropId) lg.picks = lg.picks.filter(function(p){ return !(p.teamId === tid && p.filmId === dropId); });
+  lg.picks.push({ teamId:tid, filmId:filmId, round:0, overall:0, via:"waiver" });
+  reslot(lg, tid);
+  var i = lg.waivers.indexOf(tid);
+  if(i > -1){ lg.waivers.splice(i,1); lg.waivers.push(tid); }
+  var dropped = dropId ? film(dropId) : null;
+  S.claims.push({ leagueId:lg.id, text: teamName(lg,tid) + " claimed " + f.title + (dropped ? ", dropped " + dropped.title : "") });
+  save(); render(); flash("Claim processed.");
+}
+function addMovie(){
+  var title = document.getElementById("nmTitle").value.trim();
+  if(!title){ flash("Give the movie a title."); return; }
+  if(S.films.some(function(f){ return f.title.toLowerCase() === title.toLowerCase(); })){ flash("That movie is already in the pool."); return; }
+  S.films.push({
+    id: uid("f"), title: title,
+    studio: document.getElementById("nmStudio").value.trim() || "—",
+    date: document.getElementById("nmDate").value.trim() || "TBD",
+    cat: document.getElementById("nmCat").value,
+    only: document.getElementById("nmLeague").value || null,
+    sample: 0
   });
-  const send = document.getElementById("sendTrade");
-  if(send) send.onclick = async () => {
-    const err = await act(() => proposeTrade(ui.tradeWith, ui.tradeGive, ui.tradeGet));
-    if(err) alert(err); else { ui.tradeGive = []; ui.tradeGet = []; render(); }
-  };
-  document.querySelectorAll("#t-trades [data-yes]").forEach(b => b.onclick = async () => {
-    const err = await act(() => resolveTrade(b.dataset.yes, true)); if(err) alert(err);
-  });
-  document.querySelectorAll("#t-trades [data-no]").forEach(b => b.onclick = () => act(() => resolveTrade(b.dataset.no, false)));
+  document.getElementById("nmTitle").value = "";
+  document.getElementById("nmStudio").value = "";
+  document.getElementById("nmDate").value = "";
+  save(); render(); flash(title + " added to the pool.");
 }
 
-function vPlayers(){
-  const q = ui.playersQ.toLowerCase(), cat = ui.playersCat;
-  const list = S.pool.filter(f => f.title.toLowerCase().includes(q) && (!cat || f.cat === cat));
-  document.getElementById("t-players").innerHTML = `
-  <div class="card"><header><h2>All movies</h2><span class="spacer"></span><span class="pill">${S.pool.length} titles</span></header>
-    <div class="body">
-      <div class="tools">
-        <input type="text" id="pq" placeholder="Search" value="${esc(ui.playersQ)}" autocomplete="off">
-        <select id="pc"><option value="">All categories</option>${
-          slotCats().filter(c=>c!=="Wild Card").map(c => '<option'+(cat===c?" selected":"")+">"+esc(c)+"</option>").join("")}</select>
-      </div>
-      <div class="list" style="max-height:620px"><table>
-      <thead><tr><th>Movie</th><th>Category</th><th>Release</th><th>League 1</th><th>League 2</th><th class="num">Domestic</th></tr></thead><tbody>
-      ${list.map(f => {
-        const o1 = ownerOf(f.id,"l1"), o2 = ownerOf(f.id,"l2");
-        return "<tr><td><b>" + esc(f.title) + "</b><div style='color:var(--muted);font-size:12px'>" + esc(f.studio) + "</div></td>" +
-          "<td style='font-size:12.5px;color:var(--muted)'>" + esc(f.cat) + "</td>" +
-          "<td style='font-size:12.5px;color:var(--muted)'>" + esc(f.date) + "</td>" +
-          "<td style='font-size:12.5px'>" + (o1 ? esc(o1.team) : "<span class='pill open'>free</span>") + "</td>" +
-          "<td style='font-size:12.5px'>" + (o2 ? esc(o2.team) : "<span class='pill open'>free</span>") + "</td>" +
-          "<td class='num gross'>" + money(S.gross[f.id]) + "</td></tr>";
-      }).join("") || '<tr><td class="empty" colspan="6">No titles match.</td></tr>'}
-      </tbody></table></div>
-    </div></div>`;
-  document.getElementById("pq").oninput = e => { ui.playersQ = e.target.value; render(); document.getElementById("pq").focus(); };
-  document.getElementById("pc").onchange = e => { ui.playersCat = e.target.value; render(); };
+function renderSyncStatus(){
+  var el = document.getElementById("syncStatus");
+  if(!el) return;
+  var when = S.sync.at ? "Last refreshed " + new Date(S.sync.at).toLocaleString() + ". " : "";
+  var bad = /^Couldn't|^Set the feed/.test(S.sync.msg || "");
+  el.className = bad ? "bad" : "note";
+  el.innerHTML = esc(when + (S.sync.msg || "Not refreshed yet.")) +
+    (S.sync.at ? ' <span class="badge">Numbers you type are locked and left alone on refresh.</span>' : "");
 }
 
-function vAdmin(){
-  const drafted = new Set(S.draft.picks.map(p => p.movieId));
-  const pending = S.claims.filter(c => c.status === "pending").length;
-  document.getElementById("t-admin").innerHTML = `
-  <div class="cols even"><div class="stack">
-    <div class="card"><header><h2>Draft control</h2></header><div class="body">
-      <p>Status: <span class="pill ${S.draft.status==="live"?"on":""}">${S.draft.status}</span></p>
-      <label class="f"><span>Seconds per pick</span><input type="number" id="psec" min="15" max="600" value="${S.pickSeconds}"></label>
-      <div class="row">
-        <button class="btn sh" id="startDraft">${S.draft.status==="pre"?"Start the draft":"Restart"}</button>
-        <button class="btn q sh" id="randOrder">Randomize both orders</button>
-        <button class="btn q sh" id="undoPick">Undo last pick</button>
-      </div>
-      <p class="note" style="margin-top:12px">Restarting wipes every pick, claim and trade. The order is the team list for each league, in the order shown below.</p>
-      ${["l1","l2"].map(d => `<h3 style="font-size:15px;margin:12px 0 4px">${d==="l1"?"League 1":"League 2"} order</h3>
-        <table><tbody>${(S.draft.order[d]||[]).filter(id=>member(id)).map((id,i) =>
-          "<tr><td class='pos'>"+(i+1)+"</td><td>"+esc(member(id).team)+"</td>" +
-          "<td class='num'><button class='mini' data-up='"+d+":"+id+"'>&uarr;</button>" +
-          "<button class='mini' data-down='"+d+":"+id+"'>&darr;</button></td></tr>").join("")
-          || '<tr><td class="empty">No teams.</td></tr>'}</tbody></table>`).join("")}
-    </div></div>
-    <div class="card"><header><h2>Waivers</h2><span class="spacer"></span><span class="pill">${pending} pending</span></header>
-      <div class="body">
-        <p>Runs every pending claim in priority order, drops the loser's claim, and rotates winners to the back.</p>
-        <button class="btn" id="runWaivers" ${pending?"":"disabled"}>Process waivers now</button>
-      </div></div>
-  </div>
-  <div class="stack">
-    <div class="card"><header><h2>Box office</h2></header><div class="body">
-      <p>Millions of US dollars, domestic. One number per movie, shared by both leagues.</p>
-      <div class="list" style="max-height:420px"><table><tbody>${
-        S.pool.filter(f => drafted.has(f.id)).map(f =>
-          "<tr><td>" + esc(f.title) + "</td><td class='num' style='width:130px'>$<input type='number' step='0.1' min='0' style='width:92px;text-align:right' data-g='" +
-          f.id + "' value='" + (S.gross[f.id] != null ? S.gross[f.id] : "") + "' placeholder='0.0'>M</td></tr>").join("")
-          || '<tr><td class="empty">Nothing drafted yet.</td></tr>'}</tbody></table></div>
-    </div></div>
-    <div class="card"><header><h2>Teams</h2></header><div class="body" style="padding:0">
-      <table><tbody>${S.members.map(m =>
-        "<tr><td><b>" + esc(m.team) + "</b><div style='color:var(--muted);font-size:12px'>" + esc(m.name) + "</div></td>" +
-        "<td><span class='pill " + m.league + "'>" + (m.league==="l1"?"L1":"L2") + "</span></td>" +
-        "<td class='num'><button class='mini' data-commish='" + m.id + "' title='Toggle commissioner'>" + (m.commish?"&starf;":"&star;") + "</button>" +
-        "<button class='mini' data-kick='" + m.id + "'>&times;</button></td></tr>").join("")
-        || '<tr><td class="empty">No teams.</td></tr>'}</tbody></table>
-    </div></div>
-    <div class="card"><header><h2>Export</h2></header><div class="body">
-      <button class="btn q" id="csv">Download rosters CSV</button>
-    </div></div>
-  </div></div>`;
-
-  document.getElementById("psec").onchange = e => act(() => S.pickSeconds = Math.max(15, Math.min(600, parseInt(e.target.value)||90)));
-  document.getElementById("startDraft").onclick = () => {
-    if(S.draft.status !== "pre" && !confirm("Restart wipes every pick, claim and trade. Continue?")) return;
-    act(() => {
-      ["l1","l2"].forEach(d => {
-        if(!S.draft.order[d] || !S.draft.order[d].length) S.draft.order[d] = divMembers(d).map(m => m.id);
-        S.priority[d] = [...S.draft.order[d]].reverse();
+/* box office */
+function renderGross(){
+  var onlyR = document.getElementById("onlyRostered").checked;
+  var rostered = {};
+  S.leagues.forEach(function(lg){ lg.picks.forEach(function(p){ rostered[p.filmId] = true; }); });
+  var list = S.films.filter(function(f){ return !onlyR || rostered[f.id]; });
+  document.getElementById("grossList").innerHTML = list.length ? '<table><thead><tr><th>Movie</th><th>Release</th><th>Owners</th><th class="num">Domestic ($M)</th></tr></thead><tbody>' +
+    list.map(function(f){
+      var owners = [];
+      S.leagues.forEach(function(lg){
+        lg.picks.filter(function(p){ return p.filmId === f.id; }).forEach(function(p){
+          owners.push(teamName(lg,p.teamId) + " (" + lg.name + ")");
+        });
       });
-      S.draft.picks = []; S.claims = []; S.trades = [];
-      S.draft.status = "live"; S.draft.startedAt = Date.now(); S.draft.lastPickAt = Date.now();
-      log("<b>The draft is live.</b>");
-    });
-  };
-  document.getElementById("randOrder").onclick = () => act(() => {
-    ["l1","l2"].forEach(d => {
-      const a = divMembers(d).map(m => m.id);
-      for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
-      S.draft.order[d] = a;
-    });
-    log("<b>Draft order randomized.</b>");
-  });
-  document.getElementById("undoPick").onclick = () => act(() => {
-    const last = [...S.draft.picks].reverse().find(p => p.via === "draft");
-    if(!last) return;
-    S.draft.picks = S.draft.picks.filter(p => p.id !== last.id);
-    S.draft.status = "live";
-    log("<b>Pick undone:</b> " + (film(last.movieId)||{}).title);
-  });
-  document.getElementById("runWaivers").onclick = () => act(processWaivers);
-  document.querySelectorAll("#t-admin [data-up],#t-admin [data-down]").forEach(b => b.onclick = () => {
-    const up = b.dataset.up, [d,id] = (up || b.dataset.down).split(":");
-    act(() => {
-      const a = S.draft.order[d], i = a.indexOf(id), j = up ? i-1 : i+1;
-      if(i<0||j<0||j>=a.length) return;
-      [a[i],a[j]] = [a[j],a[i]];
-    });
-  });
-  document.querySelectorAll("#t-admin [data-g]").forEach(inp => inp.onchange = () => act(() => {
-    const id = inp.dataset.g;
-    if(inp.value === "") delete S.gross[id]; else S.gross[id] = Math.max(0, parseFloat(inp.value)||0);
-  }));
-  document.querySelectorAll("#t-admin [data-commish]").forEach(b => b.onclick = () => act(() => {
-    const m = member(b.dataset.commish); m.commish = !m.commish;
-  }));
-  document.querySelectorAll("#t-admin [data-kick]").forEach(b => b.onclick = () => {
-    const m = member(b.dataset.kick);
-    if(!confirm("Remove " + m.team + " and everything they own?")) return;
-    act(() => {
-      S.members = S.members.filter(x => x.id !== m.id);
-      S.draft.picks = S.draft.picks.filter(p => p.memberId !== m.id);
-      S.claims = S.claims.filter(c => c.memberId !== m.id);
-      S.trades = S.trades.filter(t => t.from !== m.id && t.to !== m.id);
-      ["l1","l2"].forEach(d => {
-        S.draft.order[d] = (S.draft.order[d]||[]).filter(id => id !== m.id);
-        S.priority[d] = (S.priority[d]||[]).filter(id => id !== m.id);
+      var g = S.gross[f.id];
+      var src = g == null ? "" : (S.manual[f.id]
+        ? '<span class="pill" title="You typed this. Refreshes leave it alone.">typed</span>'
+        : (S.sync.at ? '<span class="pill" title="Pulled from The Numbers.">feed</span>' : ''));
+      return '<tr><td><strong>' + esc(f.title) + '</strong><br>' + catTag(f.cat) + '</td>' +
+        '<td class="badge">' + esc(f.date) + '</td>' +
+        '<td class="badge">' + (owners.length ? esc(owners.join(", ")) : "undrafted") + '</td>' +
+        '<td class="num" style="width:172px">' + src +
+        ' <input type="number" min="0" step="0.1" data-gross="' + f.id + '" value="' + (g != null ? g : "") +
+        '" placeholder="' + f.sample + '" style="width:92px;display:inline-block"></td></tr>';
+    }).join("") + '</tbody></table>' : '<p class="empty" style="padding:12px">Nothing drafted yet. Uncheck the filter to see the whole pool.</p>';
+}
+
+/* standings */
+function renderStandings(){
+  var opts = [{id:"all",name:"Both leagues"}].concat(S.leagues.map(function(l){ return {id:l.id,name:l.name}; }));
+  document.getElementById("scoreFilter").innerHTML = opts.map(function(o){
+    return '<button class="btn ' + (ui.scoreL === o.id ? '' : 'ghost ') + 'sm" data-sl="' + o.id + '">' + esc(o.name) + '</button>';
+  }).join("");
+  var leagues = ui.scoreL === "all" ? S.leagues : [L(ui.scoreL)];
+  document.getElementById("standings").innerHTML = leagues.map(function(lg){
+    if(!lg.teams.length) return '<h3 style="font-size:16px;margin:12px 0 4px">' + esc(lg.name) + '</h3><p class="empty">No teams.</p>';
+    var rows = standings(lg).map(function(r,i){
+      return '<tr><td style="width:30px;color:var(--muted)">' + (i+1) + '</td>' +
+        '<td><strong>' + esc(r.team.name) + '</strong></td>' +
+        '<td class="badge">' + r.counted + ' of ' + r.size + ' reported</td>' +
+        '<td class="num badge">' + money(r.top) + '</td>' +
+        '<td class="num money">' + money(r.total) + '</td></tr>';
+    }).join("");
+    return '<h3 style="font-size:16px;margin:12px 0 4px">' + esc(lg.name) + '</h3>' +
+      '<table><thead><tr><th></th><th>Team</th><th>Grosses in</th><th class="num">Top movie</th><th class="num">Total</th></tr></thead><tbody>' +
+      rows + '</tbody></table>';
+  }).join("");
+}
+
+/* csv */
+function exportCsv(){
+  var rows = [["League","Team","Slot","Round","Overall","Acquired","Movie","Studio","Release","Category","Domestic gross ($M)"]];
+  S.leagues.forEach(function(lg){
+    lg.teams.forEach(function(t){
+      SLOT_ROWS.forEach(function(sr){
+        var p = rosterOf(lg,t.id).filter(function(x){ return x.slot === sr.id; })[0];
+        var f = p ? (film(p.filmId) || {}) : {};
+        rows.push([lg.name, t.name, sr.label + " " + sr.n, p ? (p.round || "") : "", p ? (p.overall || "") : "",
+          p ? p.via : "", f.title || "", f.studio || "", f.date || "", CAT_LABEL[f.cat] || "",
+          (p && S.gross[p.filmId] != null) ? S.gross[p.filmId] : ""]);
       });
-      log("<b>" + m.team + "</b> was removed from the league");
     });
   });
-  document.getElementById("csv").onclick = () => {
-    const rows = [["League","Team","Manager","Slot","Movie","Studio","Release","Category","Acquired","Domestic gross ($M)"]];
-    S.members.forEach(m => roster(m.id).forEach(p => {
-      const f = film(p.movieId) || {};
-      rows.push([m.league==="l1"?"League 1":"League 2", m.team, m.name, p.slot,
-        f.title||"", f.studio||"", f.date||"", f.cat||"", p.via,
-        S.gross[p.movieId] != null ? S.gross[p.movieId] : ""]);
-    }));
-    const csv = rows.map(r => r.map(c => '"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
-    a.download = "chi-alpha-2027-rosters.csv"; a.click();
-  };
+  var csv = rows.map(function(r){
+    return r.map(function(c){ return '"' + String(c).replace(/"/g,'""') + '"'; }).join(",");
+  }).join("\n");
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+  a.download = "chi-alpha-2027-rosters.csv";
+  a.click();
 }
 
-/* ============================= auth + boot ============================= */
-document.getElementById("toggleMode").onclick = () => {
-  const up = document.getElementById("signupBox").classList.toggle("hidden");
-  document.getElementById("signinBox").classList.toggle("hidden", !up);
-  document.getElementById("gateTitle").textContent = up ? "Sign in" : "Create a team";
-  document.getElementById("toggleMode").textContent = up ? "Create a team" : "Have a team? Sign in";
-};
-document.getElementById("doSignup").onclick = async () => {
-  const name = document.getElementById("suName").value.trim();
-  const team = document.getElementById("suTeam").value.trim();
-  const league = document.getElementById("suDiv").value;
-  const pin = document.getElementById("suPin").value.trim();
-  const err = document.getElementById("signupErr");
-  err.textContent = "";
-  if(!name || !team) return err.textContent = "Name and team name are both needed.";
-  if(!/^\d{4,6}$/.test(pin)) return err.textContent = "PIN should be 4 to 6 digits.";
-  await pull();
-  if(S.members.some(m => m.name.toLowerCase() === name.toLowerCase()))
-    return err.textContent = "Someone already signed up with that name.";
-  const m = { id: uid(), name, team, league, pin: await sha(pin), commish: S.members.length === 0, joined: Date.now() };
-  S.members.push(m);
-  if(!S.draft.order[league].includes(m.id)) S.draft.order[league].push(m.id);
-  S.priority[league] = (S.priority[league]||[]).concat(m.id);
-  log("<b>" + team + "</b> joined " + (league==="l1"?"League 1":"League 2"));
-  await api.commit(S);
-  meId = m.id; await api.setSession(meId);
-  tab = "team"; render(); startPoll();
-};
-document.getElementById("doSignin").onclick = async () => {
-  const id = document.getElementById("whoSel").value;
-  const pin = document.getElementById("pinIn").value.trim();
-  const err = document.getElementById("signinErr");
-  err.textContent = "";
-  await pull(); renderGate();
-  const m = member(id);
-  if(!m) return err.textContent = "Pick a team.";
-  if(m.pin !== await sha(pin)) return err.textContent = "Wrong PIN.";
-  meId = m.id; await api.setSession(meId);
-  document.getElementById("pinIn").value = "";
-  tab = "team"; render(); startPoll();
-};
-document.getElementById("pinIn").onkeydown = e => { if(e.key === "Enter") document.getElementById("doSignin").click(); };
-document.getElementById("signout").onclick = async () => {
-  meId = null; await api.setSession(null); clearInterval(poller); render();
-};
-document.querySelector(".nav").onclick = e => {
-  const b = e.target.closest("button[data-tab]");
-  if(b && !b.disabled){ tab = b.dataset.tab; render(); window.scrollTo({top:0}); }
-};
+/* ---------- events ---------- */
+document.getElementById("tabs").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-tab]");
+  if(b) go(b.dataset.tab);
+});
 
-async function pull(){
-  const n = await api.load();
-  if(n) S = n;
-  if(!S) S = freshState();
-  ["l1","l2"].forEach(d => { S.draft.order[d] = S.draft.order[d] || []; S.priority[d] = S.priority[d] || []; });
-}
-function startPoll(){
-  clearInterval(poller);
-  poller = setInterval(async () => {
-    if(busy || document.hidden || !meId) return;
-    const before = JSON.stringify([S.draft.picks.length, S.trades.length, S.claims.length, S.members.length, S.draft.status]);
-    await pull();
-    if(JSON.stringify([S.draft.picks.length, S.trades.length, S.claims.length, S.members.length, S.draft.status]) !== before) render();
-  }, tab === "draft" ? 6000 : 15000);
-}
-clearInterval(ticker);
-ticker = setInterval(() => {
-  const t = document.getElementById("tmr");
-  if(!t || !S || S.draft.status !== "live") return;
-  const s = secondsLeft();
-  t.textContent = Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
-  t.classList.toggle("low", s <= 15);
-}, 1000);
+document.body.addEventListener("click", function(e){
+  var t = e.target.closest("button");
+  if(!t) return;
+  var d = t.dataset, parts;
 
-(async function boot(){
-  await pull();
-  const sid = await api.getSession();
-  if(sid && member(sid)) meId = sid;
-  render();
-  if(meId) startPoll();
-})();
+  if(t.id === "addLeague"){
+    var nl = addLeague();
+    if(!nl){ flash("Eight leagues is the limit."); return; }
+    ui.rosterL = nl.id;
+    render(); flash(nl.name + " added. Add teams to it, then start its draft.");
+    return;
+  }
+  if(d.rmleague){
+    var dead = L(d.rmleague);
+    if(!dead) return;
+    if(!confirm("Remove " + dead.name + "? Its teams, picks and claims go with it.")) return;
+    if(!removeLeague(d.rmleague)){ flash("Keep at least one league."); return; }
+    if(ui.rosterL === d.rmleague) ui.rosterL = S.leagues[0].id;
+    if(ui.draftL === d.rmleague) ui.draftL = S.leagues[0].id;
+    if(ui.scoreL === d.rmleague) ui.scoreL = "all";
+    render(); flash("League removed.");
+    return;
+  }
+  if(d.addteam){ addTeam(L(d.addteam)); render(); return; }
+  if(d.rmteam){
+    parts = d.rmteam.split("|");
+    var rlg = L(parts[0]);
+    if(rlg.teams.length <= 1){ flash("A league needs at least one team."); return; }
+    if(!confirm("Remove " + teamName(rlg, parts[1]) + " from " + rlg.name + "?")) return;
+    removeTeam(rlg, parts[1]); render(); return;
+  }
+  if(d.shuffle){
+    var slg = L(d.shuffle);
+    var ids = slg.teams.map(function(x){ return x.id; });
+    for(var i=ids.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var tmp = ids[i]; ids[i] = ids[j]; ids[j] = tmp; }
+    slg.teams = ids.map(function(id){ return slg.teams.filter(function(x){ return x.id === id; })[0]; });
+    slg.order = ids;
+    if(slg.draft && !slg.draft.done){ startDraft(slg); flash("Order shuffled, draft restarted."); }
+    else { slg.waivers = ids.slice().reverse(); flash("Order shuffled."); }
+    save(); render(); return;
+  }
+  if(d.start){
+    var lg2 = L(d.start);
+    if(!lg2.teams.length){ flash("Add a team first."); return; }
+    if(lg2.picks.length && !confirm("Start over? This clears " + lg2.picks.length + " picks in " + lg2.name + ".")) return;
+    startDraft(lg2); go("draft"); flash(lg2.name + " draft started."); return;
+  }
+  if(d.auto){ autoPick(L(d.auto)); render(); return; }
+  if(d.autorest){ autoDraftRest(L(d.autorest)); render(); return; }
+  if(d.undo){ undoPick(L(d.undo)); render(); flash("Last pick undone."); return; }
+  if(d.pick){
+    var lgp = L(ui.draftL), ptid = onClock(lgp);
+    if(!ptid){ flash("No draft running."); return; }
+    var err = makePick(lgp, ptid, d.pick);
+    if(err) flash(err); else flash(teamName(lgp,ptid) + " drafted " + film(d.pick).title + ".");
+    render(); return;
+  }
+  if(d.queue){
+    var lgq = L(ui.draftL), qt = onClock(lgq);
+    if(!qt){ flash("Queue opens once a draft starts."); return; }
+    lgq.queue[qt] = lgq.queue[qt] || [];
+    if(lgq.queue[qt].indexOf(d.queue) < 0) lgq.queue[qt].push(d.queue);
+    save(); render(); return;
+  }
+  if(d.dequeue){
+    var lgd = L(ui.draftL), dt = onClock(lgd);
+    if(dt && lgd.queue[dt]) lgd.queue[dt] = lgd.queue[dt].filter(function(x){ return x !== d.dequeue; });
+    save(); render(); return;
+  }
+  if(d.rl){ ui.rosterL = d.rl; render(); return; }
+  if(d.sl){ ui.scoreL = d.sl; render(); return; }
+  if(d.claim){ doClaim(d.claim); return; }
+  if(t.id === "trDo"){ doTrade(); return; }
+  if(t.id === "trUndo"){ undoTrade(); return; }
+  if(t.id === "nmAdd"){ addMovie(); return; }
+  if(t.id === "exportCsv"){ exportCsv(); return; }
+  if(t.id === "loadSample"){
+    S.films.forEach(function(f){ if(f.sample){ S.gross[f.id] = f.sample; delete S.manual[f.id]; } });
+    save(); render(); flash("Sample grosses loaded — the next refresh will overwrite them."); return;
+  }
+  if(t.id === "clearGross"){ S.gross = {}; S.manual = {}; save(); render(); flash("Grosses cleared."); return; }
+  if(t.id === "clearLocks"){
+    S.manual = {}; save(); render();
+    flash("Typed values unlocked — the next refresh will overwrite them.");
+    return;
+  }
+  if(t.id === "syncNow"){ syncNow(false); return; }
+  if(t.id === "resetAll"){
+    if(confirm("Reset everything — teams, picks, trades, claims and grosses?")){
+      S = freshState(); boot(); flash("League reset.");
+    }
+    return;
+  }
+});
+
+document.body.addEventListener("input", function(e){
+  var el = e.target;
+  if(el.dataset.lgname){
+    var rl = L(el.dataset.lgname);
+    if(rl){ rl.name = el.value; save(); renderStandings(); renderRosters(); renderDraft(); }
+    return;
+  }
+  if(el.dataset.tname){
+    var parts = el.dataset.tname.split("|");
+    var lg = L(parts[0]);
+    var tm = lg.teams.filter(function(x){ return x.id === parts[1]; })[0];
+    if(tm){ tm.name = el.value; save(); renderDraft(); renderRosters(); renderStandings(); }
+    return;
+  }
+  if(el.dataset.gross){
+    var id = el.dataset.gross;
+    if(el.value === ""){ delete S.gross[id]; delete S.manual[id]; }
+    else { S.gross[id] = Math.max(0, parseFloat(el.value) || 0); S.manual[id] = true; }
+    save(); renderStandings(); renderRosters();
+    return;
+  }
+  if(el.id === "syncUrl"){ S.sync.url = el.value; save(); return; }
+  if(el.id === "syncYear"){ S.sync.year = el.value; save(); return; }
+  if(el.id === "poolSearch"){ ui.poolQ = el.value; renderDraft(); return; }
+  if(el.id === "wSearch"){ ui.wireQ = el.value; renderWaivers(); return; }
+});
+
+document.body.addEventListener("change", function(e){
+  var el = e.target;
+  if(el.id === "poolCat"){ ui.poolCat = el.value; renderDraft(); return; }
+  if(el.id === "onlyRostered"){ renderGross(); return; }
+  if(el.id === "syncChart"){ S.sync.chart = el.value; save(); syncNow(false); return; }
+  if(el.id === "syncAuto"){
+    setAutoSync(el.checked);
+    flash(el.checked ? "Refreshing every 15 minutes while this tab is open." : "Auto-refresh off.");
+    return;
+  }
+  if(el.id === "trLeague" || el.id === "trA" || el.id === "trB"){ renderTrades(); return; }
+  if(el.id === "wLeague"){ renderWaivers(); return; }
+  if(el.dataset.claimteam){ syncDrop(L(document.getElementById("wLeague").value) || S.leagues[0], el.dataset.claimteam); return; }
+});
+
+/* ---------- boot ---------- */
+function boot(){
+  if(!S.leagues.length) S.leagues.push(newLeague("League 1", []));
+  var ids = S.leagues.map(function(l){ return l.id; });
+  if(ids.indexOf(ui.rosterL) < 0) ui.rosterL = ids[0];
+  if(ui.scoreL !== "all" && ids.indexOf(ui.scoreL) < 0) ui.scoreL = "all";
+  S.leagues.forEach(function(lg){
+    lg.order = lg.teams.map(function(t){ return t.id; });
+    if(!lg.waivers || !lg.waivers.length) lg.waivers = lg.order.slice().reverse();
+    lg.queue = lg.queue || {};
+    lg.teams.forEach(function(t){ reslot(lg, t.id); });
+  });
+  if(ids.indexOf(ui.draftL) < 0) ui.draftL = ids[0];
+  S.manual = S.manual || {};
+  S.sync = S.sync || {};
+  if(!S.sync.url) S.sync.url = "/.netlify/functions/grosses";
+  if(!S.sync.year) S.sync.year = "2027";
+  if(!S.sync.chart) S.sync.chart = "released";
+  document.getElementById("syncUrl").value = S.sync.url;
+  document.getElementById("syncYear").value = S.sync.year;
+  document.getElementById("syncChart").value = S.sync.chart;
+  document.getElementById("syncAuto").checked = !!S.sync.auto;
+  save();
+  go("setup");
+  syncNow(true);
+  if(S.sync.auto) setAutoSync(true);
+}
+S = load() || freshState();
+boot();
 </script>
