@@ -283,7 +283,7 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;padding:16px 12px 3
 <section id="s-rosters">
   <div class="card">
     <h2>Rosters</h2>
-    <p class="note">Proj is the placeholder figure attached to each movie in the pool, not a real forecast. Actual is the US domestic gross once it is in. Movie titles open on Letterboxd. Use the small arrows in the Slot column to move a movie to another slot it qualifies for &mdash; your own roster, or any roster if you are a commissioner.</p>
+    <p class="note">Proj is the placeholder figure attached to each movie in the pool, not a real forecast. Actual is the US domestic gross once it is in. Movie titles open on Letterboxd. Use the small arrows in the Slot column to move a movie to another slot it qualifies for. Anyone can rearrange any roster, since which slot a movie sits in never changes a total.</p>
     <div class="row" id="rosterFilter" style="margin:10px 0"></div>
     <div id="rosters"></div>
   </div>
@@ -1718,10 +1718,9 @@ function renderRosters(){
       projTotal += proj;
       if(g != null && g !== "") actTotal += Number(g);
       var out = f && hasReleased(f);
-      var canMove = isCommish() || myTeamId(lg) === t.id;
-      var moves = canMove
-        ? slotOptions(lg, t.id, p.filmId).filter(function(o){ return o.cat !== sr.cat; })
-        : [];
+      /* Which slot a film sits in never changes a total, so anyone may rearrange any
+         roster. Who owns which movie is still fixed by the draft, trades and waivers. */
+      var moves = slotOptions(lg, t.id, p.filmId).filter(function(o){ return o.cat !== sr.cat; });
       return '<tr><td class="slotcell">' + catTag(sr.cat) +
         (moves.length ? '<span class="moves">' + moves.map(function(o){
           return '<button class="catchip ' + o.cat + (o.ok ? '' : ' blocked') +
@@ -2394,7 +2393,6 @@ document.body.addEventListener("click", function(e){
     var mp = d.moveslot.split("|");
     var mlg = L(mp[0]);
     if(!mlg) return;
-    if(!isCommish() && myTeamId(mlg) !== mp[1]){ flash("That isn't your roster."); return; }
     var mf = film(mp[2]);
     if(pinSlot(mlg, mp[1], mp[2], mp[3])){
       save(); render();
